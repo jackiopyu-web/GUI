@@ -827,8 +827,7 @@ end
 -- This example demonstrates interface components with harmless local callbacks.
 -- Supply a client-side ScreenGui parent through config.Parent if your host manages the UI container.
 
-local AsterUI = require(script.Parent:WaitForChild("Library"))
-
+-- AsterUI is defined by the bundled library source above.
 local window = AsterUI.new({
     Title = "AsterUI",
     Subtitle = "PREMIUM SCRIPT INTERFACE",
