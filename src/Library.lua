@@ -439,6 +439,102 @@ function AsterUI.new(config)
             return { Get = function() return current end }
         end
 
+        function section:Separator()
+            local holder = makeRow(12)
+            holder.BackgroundTransparency = 1
+            local line = make("Frame", {
+                AnchorPoint = Vector2.new(0, 0.5),
+                Position = UDim2.new(0, 2, 0.5, 0),
+                Size = UDim2.new(1, -4, 0, 1),
+                BackgroundColor3 = theme.Stroke,
+                BorderSizePixel = 0,
+            }, holder)
+            return holder
+        end
+
+        function section:Progress(value, default, color)
+            local current = math.clamp(tonumber(default) or 0, 0, 100)
+            local frame = makeRow(58)
+            local caption = textLabel(frame, tostring(value), 12, theme.Text, Enum.Font.GothamMedium)
+            caption.Position = UDim2.fromOffset(13, 5)
+            caption.Size = UDim2.new(1, -70, 0, 20)
+            local amount = textLabel(frame, tostring(current) .. "%", 11, color or theme.Accent, Enum.Font.GothamBold)
+            amount.TextXAlignment = Enum.TextXAlignment.Right
+            amount.Position = UDim2.new(1, -55, 0, 5)
+            amount.Size = UDim2.fromOffset(42, 20)
+            local track = make("Frame", {
+                Position = UDim2.fromOffset(13, 34),
+                Size = UDim2.new(1, -26, 0, 8),
+                BackgroundColor3 = theme.Surface2,
+                BorderSizePixel = 0,
+            }, frame)
+            round(track, 5)
+            local fill = make("Frame", {
+                Size = UDim2.new(current / 100, 0, 1, 0),
+                BackgroundColor3 = color or theme.Accent,
+                BorderSizePixel = 0,
+            }, track)
+            round(fill, 5)
+            return {
+                Get = function() return current end,
+                Set = function(_, nextValue)
+                    current = math.clamp(tonumber(nextValue) or 0, 0, 100)
+                    amount.Text = tostring(current) .. "%"
+                    animate(fill, 0.2, { Size = UDim2.new(current / 100, 0, 1, 0) })
+                end,
+            }
+        end
+
+        function section:Keybind(value, defaultKey, callback)
+            local currentKey = typeof(defaultKey) == "EnumItem" and defaultKey or Enum.KeyCode[ tostring(defaultKey or "RightShift") ] or Enum.KeyCode.RightShift
+            local listening = false
+            local frame = makeRow(48)
+            local caption = textLabel(frame, tostring(value), 12, theme.Text, Enum.Font.GothamMedium)
+            caption.Position = UDim2.fromOffset(13, 0)
+            caption.Size = UDim2.new(1, -112, 1, 0)
+            local keyButton = make("TextButton", {
+                Text = currentKey.Name,
+                TextSize = 10,
+                Font = Enum.Font.GothamBold,
+                TextColor3 = theme.Text,
+                BackgroundColor3 = theme.Surface2,
+                Position = UDim2.new(1, -91, 0.5, -14),
+                Size = UDim2.fromOffset(78, 28),
+                AutoButtonColor = false,
+            }, frame)
+            round(keyButton, 7)
+            keyButton.Activated:Connect(function()
+                listening = true
+                keyButton.Text = "PRESS KEY"
+                animate(keyButton, 0.12, { BackgroundColor3 = theme.Accent })
+            end)
+            local connection
+            connection = UserInputService.InputBegan:Connect(function(input, processed)
+                if listening then
+                    if input.UserInputType == Enum.UserInputType.Keyboard then
+                        currentKey = input.KeyCode
+                        keyButton.Text = currentKey.Name
+                        listening = false
+                        animate(keyButton, 0.12, { BackgroundColor3 = theme.Surface2 })
+                    end
+                    return
+                end
+                if not processed and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == currentKey then
+                    safeCallback(callback, currentKey)
+                end
+            end)
+            return {
+                Get = function() return currentKey end,
+                Set = function(_, key)
+                    if typeof(key) == "EnumItem" and key.EnumType == Enum.KeyCode then
+                        currentKey = key
+                        keyButton.Text = key.Name
+                    end
+                end,
+                Destroy = function() if connection then connection:Disconnect() end end,
+            }
+        end
+
         function section:Input(value, placeholder, callback)
             local frame = makeRow(66)
             local caption = textLabel(frame, value, 11, theme.Muted, Enum.Font.GothamMedium)
@@ -617,13 +713,42 @@ function AsterUI.new(config)
     end
 
     function self:Minimize()
-        main.Visible = false
-        restore.Visible = true
+        if self.Destroyed or not main.Visible then return end
+        local targetSize = main.Size
+        animate(main, 0.18, { Size = UDim2.fromOffset(0, 0) }).Completed:Once(function()
+            if main.Parent and not self.Destroyed then
+                main.Visible = false
+                main.Size = targetSize
+                restore.Visible = true
+                restore.Size = UDim2.fromOffset(0, 0)
+                animate(restore, 0.2, { Size = UDim2.fromOffset(50, 50) })
+            end
+        end)
     end
 
     function self:Show()
-        main.Visible = true
+        if self.Destroyed then return end
         restore.Visible = false
+        main.Visible = true
+        local targetSize = main.Size
+        main.Size = UDim2.fromOffset(0, 0)
+        animate(main, 0.22, { Size = targetSize })
+    end
+
+    function self:Toggle()
+        if main.Visible then self:Minimize() else self:Show() end
+    end
+
+    function self:SetTitle(value)
+        title.Text = tostring(value or "")
+    end
+
+    function self:SetSubtitle(value)
+        subtitle.Text = tostring(value or "")
+    end
+
+    function self:SetVisible(value)
+        if value then self:Show() else self:Minimize() end
     end
 
     function self:SetAccent(color)
@@ -638,9 +763,10 @@ function AsterUI.new(config)
     end
 
     function self:Destroy()
+        if self.Destroyed then return end
+        self.Destroyed = true
         if cameraConnection then cameraConnection:Disconnect() end
         if gui then gui:Destroy() end
-        self.Destroyed = true
     end
 
     return self
