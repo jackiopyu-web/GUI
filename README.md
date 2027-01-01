@@ -1,4 +1,4 @@
-# AsterUI v4
+# AsterUI v5
 
 AsterUI is an original, modern Roblox UI library built with native Roblox UI instances. It is intended for Roblox Studio projects and standard LocalScripts. It does not use executor-only APIs or external assets.
 
@@ -60,12 +60,15 @@ end)
 - `window:Notify(title, message, duration?, type?)` — returns a handle with `Close()` and `Instance`.
 - `window:LoadingScreen(title?, message?, duration?)` — shows an animated startup overlay and returns a `Close()` handle.
 - `window:SetAccent(color3)`
+- `window:SetStatus(text, color?)` — updates the sidebar status label and optional status dot color.
 - `window:SetTitle(text)`, `window:SetSubtitle(text)`, `window:SetVisible(boolean)`, `window:Toggle()`
 - `window:Minimize()`, `window:Show()`, `window:Destroy()`
 
-## Included in v4
+## Included in v5
 
-- Modern dark layout with purple accent styling
+- Refined dark layout with gradient header accents and a compact sidebar status indicator
+- Improved input-listener cleanup when the window is destroyed
+- Guarded minimize/restore transitions to prevent rapid repeated toggles
 - Responsive scaling for smaller screens
 - Draggable header with mouse and touch input
 - Floating restore button when minimized
