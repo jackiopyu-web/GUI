@@ -1,4 +1,4 @@
--- AsterUI v2 demo
+-- AsterUI v4 demo
 -- IMPORTANT:
 -- 1. Put src/Library.lua into a ModuleScript named "Library" in ReplicatedStorage.
 -- 2. Put this file into a LocalScript in StarterPlayer > StarterPlayerScripts.
@@ -33,6 +33,7 @@ home:Button("Change accent color", function()
 end)
 
 local controls = window:Tab("Controls")
+controls:Search("Find a control...")
 controls:Label("INTERACTIVE COMPONENTS")
 controls:Toggle("Enable example feature", true, function(enabled)
     print("Example feature:", enabled)
@@ -60,4 +61,5 @@ about:Button("Show library status", function()
     window:Notify("AsterUI v3", "Library loaded successfully.")
 end)
 
-window:Notify("Welcome", "AsterUI upgraded. Explore the new controls and animations.", 4, "success")
+window:LoadingScreen("AsterUI", "Preparing your interface...", 1.8)
+window:Notify("Welcome", "AsterUI is ready. Explore the new controls and animations.", 4, "success")
