@@ -1,4 +1,4 @@
--- AsterUI v5 demo
+-- AsterUI v6 demo
 -- IMPORTANT:
 -- 1. Put src/Library.lua into a ModuleScript named "Library" in ReplicatedStorage.
 -- 2. Put this file into a LocalScript in StarterPlayer > StarterPlayerScripts.
@@ -21,7 +21,7 @@ local window = AsterUI.new({
 
 local home = window:Tab("Home")
 home:Label("OVERVIEW")
-home:Paragraph("Welcome to AsterUI", "A polished, responsive interface with animated accents, live controls, and a compact status display. Drag the top bar to move the window.")
+home:Paragraph("Welcome to AsterUI", "A polished, responsive interface with animated accents, live controls, and a compact status display. Use the search bar above to find controls across every tab.")
 home:Button("Update status display", function()
     window:SetStatus("ALL SYSTEMS READY", Color3.fromRGB(66, 220, 150))
     window:Notify("System status", "The interface status display was updated.", 4, "success")
@@ -62,9 +62,9 @@ about:Label("ABOUT THIS PROJECT")
 about:Paragraph("Built for Roblox Studio", "AsterUI uses native Roblox UI objects and standard LocalScripts. It does not require executor-only functions or external assets.")
 about:Button("Show library status", function()
     window:SetSubtitle("CUSTOMIZED INTERFACE")
-    window:Notify("AsterUI v5", "Library loaded successfully.")
+    window:Notify("AsterUI v6", "Library loaded successfully.")
 end)
 
 window:SetStatus("ONLINE", Color3.fromRGB(66, 220, 150))
 window:LoadingScreen("AsterUI", "Preparing your interface...", 1.8)
-window:Notify("Welcome", "AsterUI v5 is ready. Explore the updated interface.", 4, "success")
+window:Notify("Welcome", "AsterUI v6 is ready. Explore the updated interface.", 4, "success")
