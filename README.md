@@ -56,8 +56,9 @@ end)
 - `tab:Keybind(text, defaultKey, callback)` — click the key field, then press a keyboard key.
 - `tab:Progress(text, initialPercent, color?)` — returns `Get()` and `Set(percent)`.
 - `tab:Separator()`
-- `window:Notify(title, message, duration?)`
+- `window:Notify(title, message, duration?, type?)` — returns a handle with `Close()` and `Instance`.
 - `window:SetAccent(color3)`
+- `window:SetTitle(text)`, `window:SetSubtitle(text)`, `window:SetVisible(boolean)`, `window:Toggle()`
 - `window:Minimize()`, `window:Show()`, `window:Destroy()`
 
 ## Included in v3
@@ -67,7 +68,10 @@ end)
 - Draggable header with mouse and touch input
 - Floating restore button when minimized
 - Tab navigation and scrolling pages
-- Animated buttons, minimize/restore transitions, and stacked notification cards\n- Notification types: `success`, `error`, `warning`, and `info`\n- Notification countdown bars and manual close handles\n- Keybind capture, progress indicators, and separators
+- Animated buttons, minimize/restore transitions, and stacked notification cards
+- Notification types: `success`, `error`, `warning`, and `info`
+- Notification countdown bars and manual close handles
+- Keybind capture, progress indicators, and separators
 - Toggle, slider, dropdown, and text input components
 
 ## Notes
