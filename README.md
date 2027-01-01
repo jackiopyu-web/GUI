@@ -17,6 +17,15 @@ The library does not include executor integrations, game automation, bypasses, o
 - Explicit connection cleanup through `window:Destroy()`
 - Optional `config.Parent` for a caller-provided UI container
 
+## Direct source URL
+
+Raw library source:
+`https://raw.githubusercontent.com/jackiopyu-web/GUI/main/src/Library.lua`
+
+The URL identifies the source file; it is not itself a Roblox ModuleScript. For a standalone run that does not rely on `script.Parent`, use [examples/AsterUI.Standalone.lua](examples/AsterUI.Standalone.lua). It bundles the library and showcase in one file and avoids the nil-parent require error.
+
+For a standard Roblox project, use `src/Library.lua` as a ModuleScript and require it from a LocalScript in the same hierarchy.
+
 ## Quick start
 
 ```lua
