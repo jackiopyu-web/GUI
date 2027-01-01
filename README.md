@@ -1,4 +1,4 @@
-# AsterUI v2
+# AsterUI v3
 
 AsterUI is an original, modern Roblox UI library built with native Roblox UI instances. It is intended for Roblox Studio projects and standard LocalScripts. It does not use executor-only APIs or external assets.
 
@@ -53,23 +53,26 @@ end)
 - `tab:Slider(text, min, max, default, callback)`
 - `tab:Dropdown(text, options, callback)`
 - `tab:Input(text, placeholder, callback)`
+- `tab:Keybind(text, defaultKey, callback)` — click the key field, then press a keyboard key.
+- `tab:Progress(text, initialPercent, color?)` — returns `Get()` and `Set(percent)`.
+- `tab:Separator()`
 - `window:Notify(title, message, duration?)`
 - `window:SetAccent(color3)`
 - `window:Minimize()`, `window:Show()`, `window:Destroy()`
 
-## Included in v2
+## Included in v3
 
 - Modern dark layout with purple accent styling
 - Responsive scaling for smaller screens
 - Draggable header with mouse and touch input
 - Floating restore button when minimized
 - Tab navigation and scrolling pages
-- Animated buttons and notifications
+- Animated buttons, minimize/restore transitions, and stacked notification cards\n- Notification types: `success`, `error`, `warning`, and `info`\n- Notification countdown bars and manual close handles\n- Keybind capture, progress indicators, and separators
 - Toggle, slider, dropdown, and text input components
 
 ## Notes
 
-This is an actively developed starter library. Test it in Roblox Studio on desktop and mobile before publishing. Check the Studio Output window if a callback or setup step reports an error.
+This is an actively developed starter library. The source has not been runtime-tested in Roblox Studio in this environment. Test it in Studio on desktop and mobile before publishing. Check the Studio Output window if a callback or setup step reports an error.
 
 ## License
 
