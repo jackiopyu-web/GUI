@@ -198,7 +198,7 @@ function AsterUI.new(config)
     local tabList = make("Frame", {
         BackgroundTransparency = 1,
         Position = UDim2.fromOffset(10, 40),
-        Size = UDim2.new(1, -20, 1, -52),
+        Size = UDim2.new(1, -20, 1, -92),
     }, sidebar)
     make("UIListLayout", {
         Padding = UDim.new(0, 7),
