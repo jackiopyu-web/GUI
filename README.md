@@ -1,96 +1,91 @@
-# AsterUI v6
+# AsterUI v7
 
-AsterUI is an original, modern Roblox UI library built with native Roblox UI instances. It is intended for Roblox Studio projects and standard LocalScripts. It does not use executor-only APIs or external assets.
+AsterUI is a polished, GUI-only interface library for script projects. It focuses on the visual layer and reusable controls: windows, tabs, search, buttons, toggles, sliders, dropdowns, inputs, keybind displays, progress bars, and notifications.
 
-## Install it correctly
+The library does not include executor integrations, game automation, bypasses, or gameplay functions. Supply your own harmless UI callbacks.
 
-The demo will not appear if the module is placed in the wrong service or if the example is run as a normal Script.
+## Design highlights
 
-1. In Roblox Studio, open **Explorer**.
-2. Find **ReplicatedStorage** and insert a **ModuleScript**.
-3. Rename that ModuleScript to exactly **Library**.
-4. Open `src/Library.lua` from this repository, copy all of its code, and paste it into the ModuleScript.
-5. Find **StarterPlayer > StarterPlayerScripts** and insert a **LocalScript**.
-6. Copy `examples/Example.client.lua` into that LocalScript.
-7. Press **Play** (F5) in Studio. The interface appears during the running game, not while simply editing the place.
-
-Expected Explorer layout:
-
-```text
-ReplicatedStorage
-└── Library              (ModuleScript)
-
-StarterPlayer
-└── StarterPlayerScripts
-    └── AsterUIExample   (LocalScript)
-```
+- Premium dark theme with violet-to-cyan accent treatment
+- Draggable window with mouse and touch support
+- Responsive scaling for compact screens
+- Animated tab navigation and interactive surfaces
+- Global search across tabs and component rows
+- Floating restore button and animated minimize/restore
+- Stacked notifications with type accents and countdown bars
+- Reusable controls with callback protection
+- Explicit connection cleanup through `window:Destroy()`
+- Optional `config.Parent` for a caller-provided UI container
 
 ## Quick start
 
 ```lua
-local AsterUI = require(game:GetService("ReplicatedStorage"):WaitForChild("Library"))
+local AsterUI = require(path.to.Library)
 
 local window = AsterUI.new({
-    Title = "My Project",
-    Subtitle = "CUSTOM INTERFACE",
+    Title = "My Script UI",
+    Subtitle = "CONTROL CENTER",
+    Accent = Color3.fromRGB(139, 92, 246),
 })
 
 local tab = window:Tab("Main")
 tab:Paragraph("Hello", "Your interface is ready.")
-tab:Button("Notify", function()
-    window:Notify("AsterUI", "The button works.")
+tab:Button("Show notification", function()
+    window:Notify("AsterUI", "The button callback ran.", 4, "success")
 end)
+```
+
+## Constructor
+
+```lua
+AsterUI.new({
+    Title = "AsterUI",       -- window title
+    Subtitle = "SCRIPT UI",  -- small header subtitle
+    Name = "AsterUI",        -- ScreenGui name
+    Icon = "A",              -- emblem and restore-button text
+    Accent = Color3,         -- optional accent color
+    Parent = screenGuiParent,-- optional UI parent; defaults to LocalPlayer.PlayerGui
+    DisplayOrder = 80,
+})
 ```
 
 ## Components
 
-- `AsterUI.new({ Title?, Subtitle?, Name?, Accent? })`
-- `window:Tab(name)`
-- `tab:Label(text)`
-- `tab:Paragraph(title, body)`
-- `tab:Button(text, callback)`
-- `tab:Toggle(text, default, callback)`
-- `tab:Slider(text, min, max, default, callback)`
-- `tab:Dropdown(text, options, callback)`
-- `tab:Input(text, placeholder, callback)`
-- `tab:Keybind(text, defaultKey, callback)` — click the key field, then press a keyboard key.
-- `tab:Progress(text, initialPercent, color?)` — returns `Get()` and `Set(percent)`.
-- `tab:Separator()`
-- `tab:Search(placeholder?)` — filters visible controls on the current tab.
-- `window:Notify(title, message, duration?, type?)` — returns a handle with `Close()` and `Instance`.
-- `window:LoadingScreen(title?, message?, duration?)` — shows an animated startup overlay and returns a `Close()` handle.
+| Method | Description |
+|---|---|
+| `window:Tab(name)` | Creates a navigation tab and returns its section |
+| `section:Label(text)` | Small section heading |
+| `section:Paragraph(title, body)` | Heading with supporting text |
+| `section:Button(text, callback)` | Clickable action button |
+| `section:Toggle(text, default, callback)` | Toggle; returns `Get()` and `Set(value)` |
+| `section:Slider(text, min, max, default, callback)` | Slider; returns `Get()` and `Set(value)` |
+| `section:Dropdown(text, options, callback)` | Dropdown; returns `Get()` and `Set(value)` |
+| `section:Input(text, placeholder, callback)` | Text input; callback receives text and Enter state |
+| `section:Keybind(text, defaultKey, callback)` | Key display/capture; callback receives the key |
+| `section:Progress(text, percent, color?)` | Progress bar; returns `Get()` and `Set(percent)` |
+| `section:Separator()` | Divider |
+| `section:Search(placeholder?)` | Sets the global search placeholder |
+
+## Window methods
+
+- `window:Notify(title, message, duration?, type?)` — types: `success`, `error`, `warning`, `info`; returns `Close()` and `Instance`.
+- `window:SetTitle(text)`
+- `window:SetSubtitle(text)`
+- `window:SetStatus(text, color?)`
 - `window:SetAccent(color3)`
-- `window:SetStatus(text, color?)` — updates the sidebar status label and optional status dot color.
-- `window.SearchBox` — global search TextBox that filters controls across all tabs as you type.
-- `window.SearchResults` — number of matching controls in the most recent search.
-- `window:SetTitle(text)`, `window:SetSubtitle(text)`, `window:SetVisible(boolean)`, `window:Toggle()`
-- `window:Minimize()`, `window:Show()`, `window:Destroy()`
+- `window:SetVisible(boolean)`, `window:Toggle()`
+- `window:Minimize()`, `window:Show()`
+- `window:Destroy()`
 
-## Included in v6
+The global search field is also exposed as `window.SearchBox`; the latest number of matching rows is `window.SearchResults`.
 
-- Global live search bar at the top of the content area; searches labels and button text across every tab.
-- Matching controls are filtered immediately, and the first tab containing a match is opened automatically.
+## Example
 
-## Included in v5
+See [examples/Example.client.lua](examples/Example.client.lua) for a showcase of the available components and UI-only demo callbacks.
 
-- Refined dark layout with gradient header accents and a compact sidebar status indicator
-- Improved input-listener cleanup when the window is destroyed
-- Guarded minimize/restore transitions to prevent rapid repeated toggles
-- Responsive scaling for smaller screens
-- Draggable header with mouse and touch input
-- Floating restore button when minimized
-- Tab navigation with slide-in transitions and scrolling pages
-- Per-tab live search for filtering controls
-- Optional animated startup/loading overlay
-- Animated buttons, minimize/restore transitions, and stacked notification cards
-- Notification types: `success`, `error`, `warning`, and `info`
-- Notification countdown bars and manual close handles
-- Keybind capture, progress indicators, and separators
-- Toggle, slider, dropdown, and text input components
+## Runtime note
 
-## Notes
-
-This is an actively developed starter library. The source has not been runtime-tested in Roblox Studio in this environment. Test it in Studio on desktop and mobile before publishing. Check the Studio Output window if a callback or setup step reports an error.
+This source is written against standard Roblox client UI APIs. It has been statically reviewed for structure, but it has not been executed in a Roblox runtime here. Test on desktop and touch devices before publishing, and check the runtime output for environment-specific issues.
 
 ## License
 
