@@ -72,6 +72,11 @@ function AsterUI.new(config)
     end
     self.Tabs = {}
     self.Destroyed = false
+    self._connections = {}
+    local function trackConnection(connection)
+        table.insert(self._connections, connection)
+        return connection
+    end
 
     local theme = self.Theme
     local gui = make("ScreenGui", {
@@ -116,11 +121,22 @@ function AsterUI.new(config)
         BackgroundColor3 = theme.Panel,
         BorderSizePixel = 0,
     }, main)
+    local headerGradient = make("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, theme.Panel),
+            ColorSequenceKeypoint.new(1, theme.Surface),
+        }),
+        Rotation = 0,
+    }, header)
     local accentLine = make("Frame", {
-        Size = UDim2.new(1, 0, 0, 2),
+        Size = UDim2.new(1, 0, 0, 3),
         BackgroundColor3 = theme.Accent,
         BorderSizePixel = 0,
     }, header)
+    local accentGradient = make("UIGradient", {
+        Color = ColorSequence.new(theme.Accent, theme.Accent2),
+        Rotation = 0,
+    }, accentLine)
     local brandIcon = make("Frame", {
         Position = UDim2.fromOffset(17, 13),
         Size = UDim2.fromOffset(36, 36),
@@ -166,6 +182,19 @@ function AsterUI.new(config)
     navTitle.Position = UDim2.fromOffset(17, 14)
     navTitle.Size = UDim2.new(1, -30, 0, 18)
 
+    local statusDot = make("Frame", {
+        Name = "StatusDot",
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(0, 17, 1, -22),
+        Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Color3.fromRGB(66, 220, 150),
+        BorderSizePixel = 0,
+    }, sidebar)
+    round(statusDot, 5)
+    local statusText = textLabel(sidebar, "READY  •  ASTERUI", 9, theme.Muted, Enum.Font.GothamBold)
+    statusText.Position = UDim2.new(0, 31, 1, -33)
+    statusText.Size = UDim2.new(1, -42, 0, 22)
+
     local tabList = make("Frame", {
         BackgroundTransparency = 1,
         Position = UDim2.fromOffset(10, 40),
@@ -194,7 +223,7 @@ function AsterUI.new(config)
             startPosition = main.Position
         end
     end)
-    UserInputService.InputChanged:Connect(function(input)
+    trackConnection(UserInputService.InputChanged:Connect(function(input)
         if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local delta = input.Position - dragStart
             main.Position = UDim2.new(
@@ -203,11 +232,11 @@ function AsterUI.new(config)
             )
         end
     end)
-    UserInputService.InputEnded:Connect(function(input)
+    trackConnection(UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = false
         end
-    end)
+    end))
 
     -- Floating restore button
     local restore = make("TextButton", {
@@ -437,7 +466,7 @@ function AsterUI.new(config)
                 if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                     sliding = false
                 end
-            end)
+            end))
             return { Get = function() return current end }
         end
 
@@ -540,7 +569,7 @@ function AsterUI.new(config)
                 animate(keyButton, 0.12, { BackgroundColor3 = theme.Accent })
             end)
             local connection
-            connection = UserInputService.InputBegan:Connect(function(input, processed)
+            connection = trackConnection(UserInputService.InputBegan:Connect(function(input, processed)
                 if listening then
                     if input.UserInputType == Enum.UserInputType.Keyboard then
                         currentKey = input.KeyCode
@@ -553,7 +582,7 @@ function AsterUI.new(config)
                 if not processed and input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == currentKey then
                     safeCallback(callback, currentKey)
                 end
-            end)
+            end))
             return {
                 Get = function() return currentKey end,
                 Set = function(_, key)
@@ -795,27 +824,35 @@ function AsterUI.new(config)
         task.delay(duration, close)
         return { Close = close, Instance = overlay }
     end
+    self._windowState = "visible"
     function self:Minimize()
-        if self.Destroyed or not main.Visible then return end
+        if self.Destroyed or self._windowState ~= "visible" then return end
+        self._windowState = "minimizing"
         local targetSize = main.Size
         animate(main, 0.18, { Size = UDim2.fromOffset(0, 0) }).Completed:Once(function()
-            if main.Parent and not self.Destroyed then
+            if main.Parent and not self.Destroyed and self._windowState == "minimizing" then
                 main.Visible = false
                 main.Size = targetSize
                 restore.Visible = true
                 restore.Size = UDim2.fromOffset(0, 0)
+                self._windowState = "minimized"
                 animate(restore, 0.2, { Size = UDim2.fromOffset(50, 50) })
             end
         end)
     end
 
     function self:Show()
-        if self.Destroyed then return end
+        if self.Destroyed or self._windowState == "visible" or self._windowState == "showing" then return end
+        self._windowState = "showing"
         restore.Visible = false
         main.Visible = true
         local targetSize = main.Size
         main.Size = UDim2.fromOffset(0, 0)
-        animate(main, 0.22, { Size = targetSize })
+        animate(main, 0.22, { Size = targetSize }).Completed:Once(function()
+            if not self.Destroyed and self._windowState == "showing" then
+                self._windowState = "visible"
+            end
+        end)
     end
 
     function self:Toggle()
@@ -830,6 +867,13 @@ function AsterUI.new(config)
         subtitle.Text = tostring(value or "")
     end
 
+    function self:SetStatus(value, color)
+        statusText.Text = string.upper(tostring(value or "READY"))
+        if typeof(color) == "Color3" then
+            statusDot.BackgroundColor3 = color
+        end
+    end
+
     function self:SetVisible(value)
         if value then self:Show() else self:Minimize() end
     end
@@ -838,6 +882,7 @@ function AsterUI.new(config)
         if typeof(color) ~= "Color3" then return end
         theme.Accent = color
         accentLine.BackgroundColor3 = color
+        accentGradient.Color = ColorSequence.new(color, theme.Accent2)
         brandIcon.BackgroundColor3 = color
         restore.BackgroundColor3 = color
         for _, tab in ipairs(self.Tabs) do
@@ -849,6 +894,10 @@ function AsterUI.new(config)
         if self.Destroyed then return end
         self.Destroyed = true
         if cameraConnection then cameraConnection:Disconnect() end
+        for _, connection in ipairs(self._connections) do
+            if connection.Connected then connection:Disconnect() end
+        end
+        table.clear(self._connections)
         if gui then gui:Destroy() end
     end
 
