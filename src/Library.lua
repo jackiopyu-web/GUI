@@ -282,6 +282,8 @@ function AsterUI.new(config)
                 item.Button.TextColor3 = theme.Muted
             end
             page.Visible = true
+            page.Position = UDim2.fromOffset(10, 0)
+            animate(page, 0.2, { Position = UDim2.fromOffset(0, 0) })
             tabButton.BackgroundColor3 = theme.Accent
             tabButton.TextColor3 = Color3.new(1, 1, 1)
         end
@@ -439,6 +441,35 @@ function AsterUI.new(config)
             return { Get = function() return current end }
         end
 
+        function section:Search(placeholder)
+            local frame = makeRow(48)
+            frame.Name = "AsterSearch"
+            local box = make("TextBox", {
+                Text = "", PlaceholderText = placeholder or "Search this tab...",
+                ClearTextOnFocus = false, Position = UDim2.fromOffset(9, 7),
+                Size = UDim2.new(1, -18, 1, -14), BackgroundColor3 = theme.Surface,
+                TextColor3 = theme.Text, PlaceholderColor3 = theme.Muted,
+                Font = Enum.Font.Gotham, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left,
+            }, frame)
+            round(box, 8)
+            make("UIPadding", { PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) }, box)
+            box:GetPropertyChangedSignal("Text"):Connect(function()
+                local query = string.lower(box.Text)
+                for _, child in ipairs(page:GetChildren()) do
+                    if child:IsA("Frame") and child ~= frame then
+                        local searchable = {}
+                        for _, descendant in ipairs(child:GetDescendants()) do
+                            if descendant:IsA("TextLabel") or descendant:IsA("TextButton") then
+                                table.insert(searchable, descendant.Text)
+                            end
+                        end
+                        local haystack = string.lower(table.concat(searchable, " "))
+                        child.Visible = query == "" or string.find(haystack, query, 1, true) ~= nil
+                    end
+                end
+            end)
+            return box
+        end
         function section:Separator()
             local holder = makeRow(12)
             holder.BackgroundTransparency = 1
@@ -712,6 +743,58 @@ function AsterUI.new(config)
         return { Close = dismiss, Instance = toast }
     end
 
+    function self:LoadingScreen(heading, message, duration)
+        if self.Destroyed then return nil end
+        duration = math.max(tonumber(duration) or 1.8, 0.3)
+        local overlay = make("Frame", {
+            Name = "AsterLoadingScreen", Size = UDim2.fromScale(1, 1),
+            BackgroundColor3 = theme.Background, BackgroundTransparency = 0.04,
+            BorderSizePixel = 0, ZIndex = 100,
+        }, gui)
+        local card = make("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(300, 132), BackgroundColor3 = theme.Panel,
+            BorderSizePixel = 0, ZIndex = 101,
+        }, overlay)
+        round(card, 16)
+        outline(card, theme.Accent, 0.12)
+        local mark = textLabel(card, "✦", 25, theme.Accent, Enum.Font.GothamBlack)
+        mark.Position = UDim2.fromOffset(16, 13)
+        mark.Size = UDim2.fromOffset(30, 30)
+        mark.TextXAlignment = Enum.TextXAlignment.Center
+        mark.ZIndex = 102
+        local titleLabel = textLabel(card, tostring(heading or "Loading interface"), 15, theme.Text, Enum.Font.GothamBold)
+        titleLabel.Position = UDim2.fromOffset(54, 12)
+        titleLabel.Size = UDim2.new(1, -68, 0, 25)
+        titleLabel.ZIndex = 102
+        local detail = textLabel(card, tostring(message or "Preparing your experience..."), 11, theme.Muted)
+        detail.Position = UDim2.fromOffset(18, 54)
+        detail.Size = UDim2.new(1, -36, 0, 20)
+        detail.ZIndex = 102
+        local track = make("Frame", {
+            Position = UDim2.fromOffset(18, 94), Size = UDim2.new(1, -36, 0, 6),
+            BackgroundColor3 = theme.Surface2, BorderSizePixel = 0, ZIndex = 102,
+        }, card)
+        round(track, 4)
+        local fill = make("Frame", {
+            Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = theme.Accent,
+            BorderSizePixel = 0, ZIndex = 103,
+        }, track)
+        round(fill, 4)
+        local closed = false
+        local function close()
+            if closed then return end
+            closed = true
+            if overlay.Parent then
+                animate(overlay, 0.22, { BackgroundTransparency = 1 })
+                animate(card, 0.2, { Position = UDim2.fromScale(0.5, 0.46) })
+                task.delay(0.24, function() if overlay.Parent then overlay:Destroy() end end)
+            end
+        end
+        animate(fill, duration, { Size = UDim2.new(1, 0, 1, 0) })
+        task.delay(duration, close)
+        return { Close = close, Instance = overlay }
+    end
     function self:Minimize()
         if self.Destroyed or not main.Visible then return end
         local targetSize = main.Size
