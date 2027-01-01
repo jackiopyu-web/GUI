@@ -231,7 +231,7 @@ function AsterUI.new(config)
                 startPosition.Y.Scale, startPosition.Y.Offset + delta.Y
             )
         end
-    end)
+    end))
     trackConnection(UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = false
@@ -457,12 +457,12 @@ function AsterUI.new(config)
                     setAt(input.Position.X)
                 end
             end)
-            UserInputService.InputChanged:Connect(function(input)
+            trackConnection(UserInputService.InputChanged:Connect(function(input)
                 if sliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
                     setAt(input.Position.X)
                 end
             end)
-            UserInputService.InputEnded:Connect(function(input)
+            trackConnection(UserInputService.InputEnded:Connect(function(input)
                 if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                     sliding = false
                 end
