@@ -1,4 +1,4 @@
-# AsterUI v3
+# AsterUI v4
 
 AsterUI is an original, modern Roblox UI library built with native Roblox UI instances. It is intended for Roblox Studio projects and standard LocalScripts. It does not use executor-only APIs or external assets.
 
@@ -56,18 +56,22 @@ end)
 - `tab:Keybind(text, defaultKey, callback)` — click the key field, then press a keyboard key.
 - `tab:Progress(text, initialPercent, color?)` — returns `Get()` and `Set(percent)`.
 - `tab:Separator()`
+- `tab:Search(placeholder?)` — filters visible controls on the current tab.
 - `window:Notify(title, message, duration?, type?)` — returns a handle with `Close()` and `Instance`.
+- `window:LoadingScreen(title?, message?, duration?)` — shows an animated startup overlay and returns a `Close()` handle.
 - `window:SetAccent(color3)`
 - `window:SetTitle(text)`, `window:SetSubtitle(text)`, `window:SetVisible(boolean)`, `window:Toggle()`
 - `window:Minimize()`, `window:Show()`, `window:Destroy()`
 
-## Included in v3
+## Included in v4
 
 - Modern dark layout with purple accent styling
 - Responsive scaling for smaller screens
 - Draggable header with mouse and touch input
 - Floating restore button when minimized
-- Tab navigation and scrolling pages
+- Tab navigation with slide-in transitions and scrolling pages
+- Per-tab live search for filtering controls
+- Optional animated startup/loading overlay
 - Animated buttons, minimize/restore transitions, and stacked notification cards
 - Notification types: `success`, `error`, `warning`, and `info`
 - Notification countdown bars and manual close handles
