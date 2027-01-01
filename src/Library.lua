@@ -1,5 +1,5 @@
--- AsterUI v7 - Script GUI Interface Library
--- UI layer only. Uses standard Roblox UI instances; callbacks are supplied by the script author.
+-- AsterUI v8 - Premium Script GUI Interface Library
+-- GUI-only interface layer. Callbacks are supplied by the script author.
 
 local AsterUI = {}
 AsterUI.__index = AsterUI
@@ -9,15 +9,15 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local DEFAULTS = {
-    Background = Color3.fromRGB(9, 11, 18),
-    Panel = Color3.fromRGB(15, 18, 29),
-    Surface = Color3.fromRGB(22, 27, 41),
-    SurfaceHover = Color3.fromRGB(31, 38, 56),
-    Text = Color3.fromRGB(242, 245, 255),
-    Muted = Color3.fromRGB(137, 148, 171),
-    Accent = Color3.fromRGB(139, 92, 246),
-    AccentAlt = Color3.fromRGB(58, 183, 255),
-    Stroke = Color3.fromRGB(54, 65, 88),
+    Background = Color3.fromRGB(7, 9, 16),
+    Panel = Color3.fromRGB(12, 15, 25),
+    Surface = Color3.fromRGB(18, 23, 37),
+    SurfaceHover = Color3.fromRGB(27, 34, 53),
+    Text = Color3.fromRGB(247, 248, 255),
+    Muted = Color3.fromRGB(145, 154, 179),
+    Accent = Color3.fromRGB(124, 92, 255),
+    AccentAlt = Color3.fromRGB(61, 210, 255),
+    Stroke = Color3.fromRGB(45, 55, 79),
     Good = Color3.fromRGB(65, 218, 155),
     Bad = Color3.fromRGB(255, 91, 119),
     Warn = Color3.fromRGB(255, 190, 87),
@@ -111,13 +111,13 @@ function AsterUI.new(config)
         Name = "AsterWindow",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(790, 510),
+        Size = UDim2.fromOffset(900, 580),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
     }, gui)
     self.Main = main
-    corner(main, 18)
+    corner(main, 22)
     stroke(main, theme.Stroke, 0.12, 1.2)
 
     local scale = create("UIScale", { Scale = 1 }, main)
@@ -125,7 +125,7 @@ function AsterUI.new(config)
         local camera = workspace.CurrentCamera
         if not camera then return end
         local view = camera.ViewportSize
-        scale.Scale = math.clamp(math.min((view.X - 20) / 790, (view.Y - 36) / 510), 0.42, 1)
+        scale.Scale = math.clamp(math.min((view.X - 24) / 900, (view.Y - 40) / 580), 0.38, 1)
     end
     updateScale()
     local cameraConnection
@@ -135,7 +135,7 @@ function AsterUI.new(config)
 
     local topGlow = create("Frame", {
         Name = "TopGlow",
-        Size = UDim2.new(1, 0, 0, 3),
+        Size = UDim2.new(1, 0, 0, 4),
         BackgroundColor3 = theme.Accent,
         BorderSizePixel = 0,
         ZIndex = 5,
@@ -150,7 +150,7 @@ function AsterUI.new(config)
 
     local header = create("Frame", {
         Name = "Header",
-        Size = UDim2.new(1, 0, 0, 72),
+        Size = UDim2.new(1, 0, 0, 82),
         BackgroundColor3 = theme.Panel,
         BorderSizePixel = 0,
     }, main)
@@ -160,8 +160,8 @@ function AsterUI.new(config)
     }, header)
 
     local emblem = create("Frame", {
-        Position = UDim2.fromOffset(19, 17),
-        Size = UDim2.fromOffset(38, 38),
+        Position = UDim2.fromOffset(22, 20),
+        Size = UDim2.fromOffset(42, 42),
         BackgroundColor3 = theme.Accent,
         BorderSizePixel = 0,
     }, header)
@@ -172,16 +172,16 @@ function AsterUI.new(config)
     emblemText.TextXAlignment = Enum.TextXAlignment.Center
 
     local title = label(header, config.Title or "AsterUI", 16, theme.Text, Enum.Font.GothamBold)
-    title.Position = UDim2.fromOffset(68, 13)
-    title.Size = UDim2.new(1, -170, 0, 24)
+    title.Position = UDim2.fromOffset(78, 15)
+    title.Size = UDim2.new(1, -190, 0, 27)
     local subtitle = label(header, string.upper(config.Subtitle or "SCRIPT INTERFACE"), 9, theme.Muted, Enum.Font.GothamBold)
-    subtitle.Position = UDim2.fromOffset(69, 38)
-    subtitle.Size = UDim2.new(1, -170, 0, 16)
+    subtitle.Position = UDim2.fromOffset(79, 45)
+    subtitle.Size = UDim2.new(1, -190, 0, 16)
     self._titleLabel, self._subtitleLabel = title, subtitle
 
     local livePill = create("Frame", {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -66, 0.5, 0),
+        Position = UDim2.new(1, -76, 0.5, 0),
         Size = UDim2.fromOffset(58, 23),
         BackgroundColor3 = theme.Surface,
         BorderSizePixel = 0,
@@ -208,7 +208,7 @@ function AsterUI.new(config)
         BackgroundColor3 = theme.Surface,
         AutoButtonColor = false,
         Size = UDim2.fromOffset(32, 32),
-        Position = UDim2.new(1, -45, 0, 20),
+        Position = UDim2.new(1, -52, 0, 25),
     }, header)
     corner(minimize, 10)
     connect(minimize.Activated, function() self:Minimize() end)
@@ -217,14 +217,14 @@ function AsterUI.new(config)
 
     local sidebar = create("Frame", {
         Name = "Sidebar",
-        Position = UDim2.fromOffset(0, 72),
-        Size = UDim2.new(0, 190, 1, -72),
+        Position = UDim2.fromOffset(0, 82),
+        Size = UDim2.new(0, 218, 1, -82),
         BackgroundColor3 = theme.Panel,
         BorderSizePixel = 0,
     }, main)
     self.Sidebar = sidebar
     local navLabel = label(sidebar, "WORKSPACE", 9, theme.Muted, Enum.Font.GothamBold)
-    navLabel.Position = UDim2.fromOffset(17, 17)
+    navLabel.Position = UDim2.fromOffset(20, 19)
     navLabel.Size = UDim2.new(1, -30, 0, 18)
 
     local tabList = create("ScrollingFrame", {
@@ -241,8 +241,8 @@ function AsterUI.new(config)
     create("UIListLayout", { Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder }, tabList)
 
     local sideFoot = create("Frame", {
-        Position = UDim2.new(0, 12, 1, -39),
-        Size = UDim2.new(1, -24, 0, 27),
+        Position = UDim2.new(0, 14, 1, -43),
+        Size = UDim2.new(1, -28, 0, 29),
         BackgroundColor3 = theme.Surface,
         BorderSizePixel = 0,
     }, sidebar)
@@ -252,8 +252,8 @@ function AsterUI.new(config)
 
     local content = create("Frame", {
         Name = "Content",
-        Position = UDim2.new(0, 190, 0, 72),
-        Size = UDim2.new(1, -190, 1, -72),
+        Position = UDim2.new(0, 218, 0, 82),
+        Size = UDim2.new(1, -218, 1, -82),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -262,21 +262,21 @@ function AsterUI.new(config)
 
     local search = create("Frame", {
         Name = "GlobalSearch",
-        Position = UDim2.fromOffset(17, 14),
-        Size = UDim2.new(1, -34, 0, 39),
+        Position = UDim2.fromOffset(22, 18),
+        Size = UDim2.new(1, -44, 0, 44),
         BackgroundColor3 = theme.Panel,
         BorderSizePixel = 0,
         ZIndex = 10,
     }, content)
-    corner(search, 10)
-    stroke(search, theme.Stroke, 0.45)
+    corner(search, 13)
+    stroke(search, theme.Stroke, 0.25, 1.1)
     local searchGlyph = label(search, "⌕", 20, theme.Muted, Enum.Font.GothamBold)
     searchGlyph.Position = UDim2.fromOffset(12, 0)
     searchGlyph.Size = UDim2.fromOffset(22, 39)
     local searchBox = create("TextBox", {
         Name = "SearchBox",
-        Position = UDim2.fromOffset(40, 0),
-        Size = UDim2.new(1, -50, 1, 0),
+        Position = UDim2.fromOffset(44, 0),
+        Size = UDim2.new(1, -56, 1, 0),
         BackgroundTransparency = 1,
         ClearTextOnFocus = false,
         Text = "",
@@ -374,8 +374,8 @@ function AsterUI.new(config)
         local page = create("ScrollingFrame", {
             Name = tostring(name),
             Visible = false,
-            Position = UDim2.fromOffset(0, 64),
-            Size = UDim2.new(1, 0, 1, -64),
+            Position = UDim2.fromOffset(0, 78),
+            Size = UDim2.new(1, 0, 1, -78),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ScrollBarThickness = 3,
@@ -384,10 +384,10 @@ function AsterUI.new(config)
             CanvasSize = UDim2.new(),
         }, content)
         create("UIPadding", {
-            PaddingTop = UDim.new(0, 16), PaddingBottom = UDim.new(0, 18),
-            PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18),
+            PaddingTop = UDim.new(0, 20), PaddingBottom = UDim.new(0, 22),
+            PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22),
         }, page)
-        create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, page)
+        create("UIListLayout", { Padding = UDim.new(0, 13), SortOrder = Enum.SortOrder.LayoutOrder }, page)
 
         local button = create("TextButton", {
             Text = "   " .. tostring(name),
@@ -395,11 +395,11 @@ function AsterUI.new(config)
             TextSize = 12,
             Font = Enum.Font.GothamSemibold,
             TextColor3 = theme.Muted,
-            Size = UDim2.new(1, 0, 0, 40),
+            Size = UDim2.new(1, 0, 0, 44),
             BackgroundColor3 = theme.Surface,
             AutoButtonColor = false,
         }, tabList)
-        corner(button, 9)
+        corner(button, 11)
         local indicator = create("Frame", {
             Position = UDim2.new(0, 0, 0.22, 0),
             Size = UDim2.new(0, 3, 0.56, 0),
@@ -421,8 +421,8 @@ function AsterUI.new(config)
                 BackgroundColor3 = theme.Panel,
                 BorderSizePixel = 0,
             }, page)
-            corner(frame, 11)
-            stroke(frame, theme.Stroke, 0.55)
+            corner(frame, 14)
+            stroke(frame, theme.Stroke, 0.38)
             local entry = { Frame = frame, SearchText = string.lower(tostring(searchText or "")) }
             table.insert(tab.Rows, entry)
             return frame, entry
@@ -461,12 +461,12 @@ function AsterUI.new(config)
             local frame, entry = row(50, text)
             local button = create("TextButton", {
                 Text = tostring(text) .. "     ›",
-                TextSize = 12, Font = Enum.Font.GothamSemibold,
+                TextSize = 13, Font = Enum.Font.GothamSemibold,
                 TextColor3 = theme.Text, BackgroundColor3 = theme.Surface,
                 AutoButtonColor = false, Position = UDim2.fromOffset(7, 7),
                 Size = UDim2.new(1, -14, 1, -14),
             }, frame)
-            corner(button, 8)
+            corner(button, 10)
             button.MouseEnter:Connect(function() tween(button, 0.12, {BackgroundColor3 = theme.SurfaceHover}) end)
             button.MouseLeave:Connect(function() tween(button, 0.12, {BackgroundColor3 = theme.Surface}) end)
             connect(button.Activated, function()
@@ -592,7 +592,7 @@ function AsterUI.new(config)
                 for index = 1, count do
                     local option = list[index]
                     local optionButton = create("TextButton", {
-                        Text = tostring(option), TextSize = 11, Font = Enum.Font.Gotham,
+                        Text = tostring(option), TextSize = 12, Font = Enum.Font.Gotham,
                         TextColor3 = theme.Text, BackgroundColor3 = theme.SurfaceHover,
                         Position = UDim2.fromOffset(8, 45 + (index - 1) * 29),
                         Size = UDim2.new(1, -16, 0, 25), AutoButtonColor = false,
