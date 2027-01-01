@@ -525,42 +525,95 @@ function AsterUI.new(config)
         return self._makeTab(name)
     end
 
-    function self:Notify(heading, message, duration)
+    local activeToasts = {}
+    function self:Notify(heading, message, duration, notificationType)
+        duration = duration or 4
+        notificationType = notificationType or "info"
+        local accent = theme.Accent
+        local symbols = { success = "✓", error = "×", warning = "!", info = "✦" }
+        local colors = {
+            success = Color3.fromRGB(58, 210, 145),
+            error = Color3.fromRGB(255, 82, 112),
+            warning = Color3.fromRGB(255, 181, 72),
+            info = accent,
+        }
+        local tint = colors[notificationType] or accent
         local toast = make("Frame", {
+            Name = "AsterNotification",
             AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, 340, 0, 18),
-            Size = UDim2.fromOffset(300, 78),
-            BackgroundColor3 = theme.Panel,
+            Position = UDim2.new(1, 360, 0, 20),
+            Size = UDim2.fromOffset(320, 86),
+            BackgroundColor3 = Color3.fromRGB(18, 21, 32),
             BorderSizePixel = 0,
-            ZIndex = 30,
+            ClipsDescendants = true,
+            ZIndex = 40,
         }, gui)
-        round(toast, 11)
-        outline(toast, theme.Accent, 0.15)
-        local stripe = make("Frame", {
-            Size = UDim2.new(0, 3, 1, -18),
-            Position = UDim2.fromOffset(0, 9),
-            BackgroundColor3 = theme.Accent,
-            BorderSizePixel = 0,
-            ZIndex = 31,
+        round(toast, 13)
+        outline(toast, tint, 0.08)
+
+        local glow = make("Frame", {
+            BackgroundColor3 = tint, BackgroundTransparency = 0.9,
+            BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 40,
         }, toast)
-        round(stripe, 3)
-        local headingLabel = textLabel(toast, heading, 13, theme.Text, Enum.Font.GothamBold)
-        headingLabel.Position = UDim2.fromOffset(14, 10)
-        headingLabel.Size = UDim2.new(1, -25, 0, 22)
-        headingLabel.ZIndex = 31
-        local bodyLabel = textLabel(toast, message, 11, theme.Muted)
-        bodyLabel.Position = UDim2.fromOffset(14, 34)
-        bodyLabel.Size = UDim2.new(1, -25, 0, 32)
-        bodyLabel.TextWrapped = true
-        bodyLabel.ZIndex = 31
-        animate(toast, 0.24, { Position = UDim2.new(1, -16, 0, 18) })
-        task.delay(duration or 3, function()
-            if toast.Parent then
-                animate(toast, 0.2, { Position = UDim2.new(1, 340, 0, 18) })
-                task.wait(0.22)
-                if toast.Parent then toast:Destroy() end
+        round(glow, 13)
+
+        local icon = make("Frame", {
+            Position = UDim2.fromOffset(13, 14), Size = UDim2.fromOffset(38, 38),
+            BackgroundColor3 = tint, BackgroundTransparency = 0.12,
+            BorderSizePixel = 0, ZIndex = 42,
+        }, toast)
+        round(icon, 12)
+        local symbol = textLabel(icon, symbols[notificationType] or "✦", 20, Color3.new(1,1,1), Enum.Font.GothamBlack)
+        symbol.TextXAlignment = Enum.TextXAlignment.Center
+        symbol.Size = UDim2.fromScale(1, 1)
+        symbol.ZIndex = 43
+
+        local head = textLabel(toast, tostring(heading or "Notification"), 13, theme.Text, Enum.Font.GothamBold)
+        head.Position = UDim2.fromOffset(62, 12)
+        head.Size = UDim2.new(1, -76, 0, 22)
+        head.ZIndex = 42
+        local body = textLabel(toast, tostring(message or ""), 11, theme.Muted)
+        body.Position = UDim2.fromOffset(62, 36)
+        body.Size = UDim2.new(1, -76, 0, 32)
+        body.TextWrapped = true
+        body.TextYAlignment = Enum.TextYAlignment.Top
+        body.ZIndex = 42
+
+        local track = make("Frame", {
+            Position = UDim2.new(0, 13, 1, -9), Size = UDim2.new(1, -26, 0, 3),
+            BackgroundColor3 = theme.Surface2, BorderSizePixel = 0, ZIndex = 42,
+        }, toast)
+        round(track, 3)
+        local bar = make("Frame", {
+            Size = UDim2.fromScale(1, 1), BackgroundColor3 = tint,
+            BorderSizePixel = 0, ZIndex = 43,
+        }, track)
+        round(bar, 3)
+
+        table.insert(activeToasts, toast)
+        for i, item in ipairs(activeToasts) do
+            if item.Parent then animate(item, 0.22, { Position = UDim2.new(1, -18, 0, 20 + (i - 1) * 96) }) end
+        end
+        local scaleFx = make("UIScale", { Scale = 0.88 }, toast)
+        animate(scaleFx, 0.22, { Scale = 1 })
+        animate(bar, duration, { Size = UDim2.new(0, 0, 1, 0) })
+
+        local closed = false
+        local function dismiss()
+            if closed then return end
+            closed = true
+            animate(toast, 0.18, { Position = UDim2.new(1, 360, 0, toast.Position.Y.Offset) })
+            animate(scaleFx, 0.18, { Scale = 0.88 })
+            task.wait(0.2)
+            local index = table.find(activeToasts, toast)
+            if index then table.remove(activeToasts, index) end
+            if toast.Parent then toast:Destroy() end
+            for i, item in ipairs(activeToasts) do
+                if item.Parent then animate(item, 0.2, { Position = UDim2.new(1, -18, 0, 20 + (i - 1) * 96) }) end
             end
-        end)
+        end
+        task.delay(duration, dismiss)
+        return { Close = dismiss, Instance = toast }
     end
 
     function self:Minimize()
