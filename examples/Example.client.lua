@@ -1,70 +1,61 @@
--- AsterUI v6 demo
--- IMPORTANT:
--- 1. Put src/Library.lua into a ModuleScript named "Library" in ReplicatedStorage.
--- 2. Put this file into a LocalScript in StarterPlayer > StarterPlayerScripts.
--- 3. Press Play in Roblox Studio (the GUI appears while the game is running).
+-- AsterUI v7 - GUI-only showcase
+-- This example demonstrates interface components with harmless local callbacks.
+-- Supply a client-side ScreenGui parent through config.Parent if your host manages the UI container.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local libraryModule = ReplicatedStorage:WaitForChild("Library", 10)
+local AsterUI = require(script.Parent:WaitForChild("Library"))
 
-if not libraryModule then
-    warn("[AsterUI Demo] ModuleScript 'Library' was not found in ReplicatedStorage.")
-    return
-end
-
-local AsterUI = require(libraryModule)
 local window = AsterUI.new({
     Title = "AsterUI",
-    Subtitle = "MODERN INTERFACE DEMO",
-    Name = "AsterUIDemo",
+    Subtitle = "PREMIUM SCRIPT INTERFACE",
+    Name = "AsterUIShowcase",
+    Icon = "A",
+    Accent = Color3.fromRGB(139, 92, 246),
 })
 
-local home = window:Tab("Home")
-home:Label("OVERVIEW")
-home:Paragraph("Welcome to AsterUI", "A polished, responsive interface with animated accents, live controls, and a compact status display. Use the search bar above to find controls across every tab.")
-home:Button("Update status display", function()
-    window:SetStatus("ALL SYSTEMS READY", Color3.fromRGB(66, 220, 150))
-    window:Notify("System status", "The interface status display was updated.", 4, "success")
+local home = window:Tab("Overview")
+home:Label("WELCOME")
+home:Paragraph("AsterUI v7", "A refreshed script-GUI interface with a premium dark surface, animated navigation, responsive sizing, and polished controls.")
+home:Button("Preview success notification", function()
+    window:Notify("Interface ready", "Your AsterUI notification preview is working.", 4, "success")
 end)
-home:Button("Test notification", function()
-    window:Notify("Everything is ready", "Your AsterUI demo is running correctly.", 4)
+home:Button("Switch accent to cyan", function()
+    window:SetAccent(Color3.fromRGB(58, 183, 255))
+    window:Notify("Theme updated", "The accent color has been changed.", 3, "info")
 end)
-home:Progress("Demo progress", 68)
-home:Separator()
-home:Button("Change accent color", function()
-    window:SetAccent(Color3.fromRGB(40, 190, 255))
-    window:Notify("Theme updated", "Accent color changed to blue.")
+local progress = home:Progress("Example progress", 68)
+home:Button("Advance progress", function()
+    progress:Set(math.min(progress:Get() + 8, 100))
 end)
 
-local controls = window:Tab("Controls")
-controls:Search("Find a control...")
-controls:Label("INTERACTIVE COMPONENTS")
-controls:Toggle("Enable example feature", true, function(enabled)
-    print("Example feature:", enabled)
+local controls = window:Tab("Components")
+controls:Label("INTERACTIVE ELEMENTS")
+controls:Toggle("Demo toggle", true, function(enabled)
+    print("Demo toggle:", enabled)
 end)
-controls:Slider("Intensity", 0, 100, 45, function(value)
-    print("Intensity:", value)
+controls:Slider("Demo intensity", 0, 100, 45, function(value)
+    print("Demo slider:", value)
 end)
-controls:Dropdown("Select a mode", {"Default", "Performance", "Visual"}, function(option)
-    print("Selected mode:", option)
+controls:Dropdown("Choose a visual preset", {"Violet", "Ocean", "Graphite"}, function(option)
+    print("Selected preset:", option)
 end)
-controls:Keybind("Demo action key", "K", function(key)
-    window:Notify("Key pressed", key.Name .. " was pressed.")
-end)
-controls:Input("Custom message", "Type something and press Enter", function(value, enterPressed)
-    if enterPressed and value ~= "" then
-        window:Notify("Message received", value)
+controls:Input("Custom note", "Type a short note...", function(value, submitted)
+    if submitted and value ~= "" then
+        window:Notify("Input received", value, 3, "info")
     end
 end)
+controls:Keybind("Demo keybind", "K", function(key)
+    window:Notify("Key detected", key.Name .. " was pressed.", 2, "success")
+end)
+controls:Separator()
+controls:Paragraph("Searchable controls", "Use the search field above to filter component rows across every tab.")
 
 local about = window:Tab("About")
-about:Label("ABOUT THIS PROJECT")
-about:Paragraph("Built for Roblox Studio", "AsterUI uses native Roblox UI objects and standard LocalScripts. It does not require executor-only functions or external assets.")
+about:Label("PROJECT DETAILS")
+about:Paragraph("Designed as a GUI layer", "AsterUI provides interface construction and user interaction components. Add your own permitted callbacks from the script that uses the library.")
 about:Button("Show library status", function()
-    window:SetSubtitle("CUSTOMIZED INTERFACE")
-    window:Notify("AsterUI v6", "Library loaded successfully.")
+    window:SetStatus("ONLINE", Color3.fromRGB(65, 218, 155))
+    window:Notify("AsterUI v7", "The showcase is active.", 3, "success")
 end)
 
-window:SetStatus("ONLINE", Color3.fromRGB(66, 220, 150))
-window:LoadingScreen("AsterUI", "Preparing your interface...", 1.8)
-window:Notify("Welcome", "AsterUI v6 is ready. Explore the updated interface.", 4, "success")
+window:SetStatus("READY", Color3.fromRGB(65, 218, 155))
+window:Notify("Welcome to AsterUI", "Explore the redesigned interface and component gallery.", 4, "success")
