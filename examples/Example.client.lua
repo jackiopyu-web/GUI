@@ -1,4 +1,4 @@
--- AsterUI v7 - GUI-only showcase
+-- AsterUI v8 - GUI-only showcase
 -- This example demonstrates interface components with harmless local callbacks.
 -- Supply a client-side ScreenGui parent through config.Parent if your host manages the UI container.
 
@@ -6,15 +6,15 @@ local AsterUI = require(script.Parent:WaitForChild("Library"))
 
 local window = AsterUI.new({
     Title = "AsterUI",
-    Subtitle = "PREMIUM SCRIPT INTERFACE",
+    Subtitle = "PREMIUM INTERFACE EXPERIENCE",
     Name = "AsterUIShowcase",
     Icon = "A",
-    Accent = Color3.fromRGB(139, 92, 246),
+    Accent = Color3.fromRGB(124, 92, 255),
 })
 
 local home = window:Tab("Overview")
 home:Label("WELCOME")
-home:Paragraph("AsterUI v7", "A refreshed script-GUI interface with a premium dark surface, animated navigation, responsive sizing, and polished controls.")
+home:Paragraph("AsterUI v8", "A refreshed script-GUI interface with a premium dark surface, animated navigation, responsive sizing, and polished controls.")
 home:Button("Preview success notification", function()
     window:Notify("Interface ready", "Your AsterUI notification preview is working.", 4, "success")
 end)
@@ -54,7 +54,7 @@ about:Label("PROJECT DETAILS")
 about:Paragraph("Designed as a GUI layer", "AsterUI provides interface construction and user interaction components. Add your own permitted callbacks from the script that uses the library.")
 about:Button("Show library status", function()
     window:SetStatus("ONLINE", Color3.fromRGB(65, 218, 155))
-    window:Notify("AsterUI v7", "The showcase is active.", 3, "success")
+    window:Notify("AsterUI v8", "The showcase is active.", 3, "success")
 end)
 
 window:SetStatus("READY", Color3.fromRGB(65, 218, 155))
