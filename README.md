@@ -1,4 +1,4 @@
-# AsterUI v8
+# AsterUI v9
 
 AsterUI is a polished, GUI-only interface library for script projects. It focuses on the visual layer and reusable controls: windows, tabs, search, buttons, toggles, sliders, dropdowns, inputs, keybind displays, progress bars, and notifications.
 
@@ -6,7 +6,9 @@ The library does not include executor integrations, game automation, bypasses, o
 
 ## Design highlights
 
-- Premium dark theme with violet-to-cyan accent treatment with refined contrast and larger spacing
+- Original AsterUI implementation; visual inspiration only from VanadoraHub's public preview pages
+
+- Crimson-noir visual system: near-black and wine surfaces, coral accents, a compact icon rail, and refined card controls inspired by the public VanadoraHub design previews
 - Draggable window with mouse and touch support
 - Responsive scaling for compact screens
 - Animated tab navigation and interactive surfaces
