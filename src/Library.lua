@@ -214,6 +214,82 @@ function AsterUI.new(config)
     }, main)
     self.Content = content
 
+    -- Global search scans visible UI rows across every tab.
+    local searchFrame = make("Frame", {
+        Name = "GlobalSearch",
+        Position = UDim2.fromOffset(14, 10),
+        Size = UDim2.new(1, -28, 0, 38),
+        BackgroundColor3 = theme.Panel,
+        BorderSizePixel = 0,
+        ZIndex = 20,
+    }, content)
+    round(searchFrame, 10)
+    outline(searchFrame, theme.Accent, 0.72)
+    local searchIcon = textLabel(searchFrame, "⌕", 20, theme.Muted, Enum.Font.GothamBold)
+    searchIcon.Position = UDim2.fromOffset(11, 0)
+    searchIcon.Size = UDim2.fromOffset(24, 38)
+    searchIcon.ZIndex = 21
+    local globalSearchBox = make("TextBox", {
+        Name = "SearchInput",
+        Text = "",
+        PlaceholderText = "Search all tabs and controls...",
+        ClearTextOnFocus = false,
+        Position = UDim2.fromOffset(39, 0),
+        Size = UDim2.new(1, -50, 1, 0),
+        BackgroundTransparency = 1,
+        TextColor3 = theme.Text,
+        PlaceholderColor3 = theme.Muted,
+        Font = Enum.Font.Gotham,
+        TextSize = 12,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 21,
+    }, searchFrame)
+    self.SearchBox = globalSearchBox
+    self.SearchResults = 0
+    local function applyGlobalSearch()
+        local query = string.lower(string.gsub(globalSearchBox.Text, "^%s*(.-)%s*$", "%1"))
+        local firstMatchTab = nil
+        local totalMatches = 0
+        for _, tab in ipairs(self.Tabs) do
+            local tabMatches = 0
+            for _, child in ipairs(tab.Page:GetChildren()) do
+                if child:IsA("Frame") and child.Name ~= "AsterSearch" then
+                    local terms = {}
+                    for _, descendant in ipairs(child:GetDescendants()) do
+                        if descendant:IsA("TextLabel") or descendant:IsA("TextButton") then
+                            table.insert(terms, descendant.Text)
+                        end
+                    end
+                    local haystack = string.lower(table.concat(terms, " "))
+                    local matches = query == "" or string.find(haystack, query, 1, true) ~= nil
+                    child.Visible = matches
+                    if matches and query ~= "" then
+                        tabMatches += 1
+                        totalMatches += 1
+                    end
+                end
+            end
+            if tabMatches > 0 and not firstMatchTab then
+                firstMatchTab = tab
+            end
+        end
+        self.SearchResults = totalMatches
+        if query ~= "" and firstMatchTab then
+            for _, tab in ipairs(self.Tabs) do
+                tab.Page.Visible = tab == firstMatchTab
+                tab.Button.BackgroundColor3 = tab == firstMatchTab and theme.Accent or theme.Panel
+                tab.Button.TextColor3 = tab == firstMatchTab and Color3.new(1, 1, 1) or theme.Muted
+            end
+        elseif query == "" then
+            for _, tab in ipairs(self.Tabs) do
+                for _, child in ipairs(tab.Page:GetChildren()) do
+                    if child:IsA("Frame") then child.Visible = true end
+                end
+            end
+        end
+    end
+    globalSearchBox:GetPropertyChangedSignal("Text"):Connect(applyGlobalSearch)
+
     -- Dragging works with mouse and touch.
     local dragging, dragStart, startPosition
     header.InputBegan:Connect(function(input)
@@ -273,7 +349,8 @@ function AsterUI.new(config)
             Visible = false,
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
-            Size = UDim2.fromScale(1, 1),
+            Position = UDim2.fromOffset(0, 54),
+            Size = UDim2.new(1, 0, 1, -54),
             CanvasSize = UDim2.new(),
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
             ScrollBarThickness = 3,
