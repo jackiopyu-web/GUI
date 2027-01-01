@@ -1,4 +1,4 @@
-# AsterUI v5
+# AsterUI v6
 
 AsterUI is an original, modern Roblox UI library built with native Roblox UI instances. It is intended for Roblox Studio projects and standard LocalScripts. It does not use executor-only APIs or external assets.
 
@@ -61,8 +61,15 @@ end)
 - `window:LoadingScreen(title?, message?, duration?)` — shows an animated startup overlay and returns a `Close()` handle.
 - `window:SetAccent(color3)`
 - `window:SetStatus(text, color?)` — updates the sidebar status label and optional status dot color.
+- `window.SearchBox` — global search TextBox that filters controls across all tabs as you type.
+- `window.SearchResults` — number of matching controls in the most recent search.
 - `window:SetTitle(text)`, `window:SetSubtitle(text)`, `window:SetVisible(boolean)`, `window:Toggle()`
 - `window:Minimize()`, `window:Show()`, `window:Destroy()`
+
+## Included in v6
+
+- Global live search bar at the top of the content area; searches labels and button text across every tab.
+- Matching controls are filtered immediately, and the first tab containing a match is opened automatically.
 
 ## Included in v5
 
