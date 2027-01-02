@@ -1,4 +1,4 @@
--- AsterUI v10 - Crimson Atelier dashboard system (GUI-only)
+-- AsterUI v11 - Void Island interface system (GUI-only)
 -- GUI-only interface layer. Callbacks are supplied by the script author.
 
 local AsterUI = {}
@@ -353,21 +353,68 @@ function AsterUI.new(config)
         end
     end)
 
+    -- Compact Dynamic Island restore surface, inspired by the supplied VoidHub reference.
     local restore = create("TextButton", {
-        Name = "RestoreButton",
-        Text = config.Icon or "A",
+        Name = "RestoreIsland",
+        Text = "",
         Visible = false,
-        Size = UDim2.fromOffset(52, 52),
-        Position = UDim2.new(0, 18, 0.5, -26),
-        BackgroundColor3 = theme.Accent,
-        TextColor3 = Color3.new(1, 1, 1),
-        TextSize = 20,
-        Font = Enum.Font.GothamBlack,
+        Size = UDim2.fromOffset(196, 48),
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.new(0.5, 0, 0, 14),
+        BackgroundColor3 = Color3.fromRGB(8, 8, 9),
+        BorderSizePixel = 0,
         AutoButtonColor = false,
+        ClipsDescendants = true,
+        ZIndex = 80,
     }, gui)
-    corner(restore, 15)
-    create("UIGradient", {Color = ColorSequence.new(theme.AccentAlt, theme.Accent), Rotation = 35}, restore)
-    stroke(restore, theme.AccentAlt, 0.35, 1.1)
+    corner(restore, 24)
+    stroke(restore, Color3.fromRGB(68, 68, 72), 0.38, 1)
+    local islandLogo = create("Frame", {
+        Position = UDim2.fromOffset(7, 7),
+        Size = UDim2.fromOffset(34, 34),
+        BackgroundColor3 = Color3.fromRGB(27, 27, 29),
+        BorderSizePixel = 0,
+        ZIndex = 81,
+    }, restore)
+    corner(islandLogo, 17)
+    local islandGlyph = label(islandLogo, config.Icon or "A", 14, theme.Text, Enum.Font.GothamBlack)
+    islandGlyph.Size = UDim2.fromScale(1, 1)
+    islandGlyph.TextXAlignment = Enum.TextXAlignment.Center
+    islandGlyph.ZIndex = 82
+    local islandDot = create("Frame", {
+        Position = UDim2.fromOffset(34, 8),
+        Size = UDim2.fromOffset(6, 6),
+        BackgroundColor3 = theme.Good,
+        BorderSizePixel = 0,
+        ZIndex = 83,
+    }, islandLogo)
+    corner(islandDot, 4)
+    local islandTitle = label(restore, config.Title or "AsterUI", 11, theme.Text, Enum.Font.GothamBold)
+    islandTitle.Position = UDim2.fromOffset(49, 7)
+    islandTitle.Size = UDim2.new(1, -83, 0, 17)
+    islandTitle.ZIndex = 82
+    local islandSubtitle = label(restore, "INTERFACE MINIMIZED", 8, theme.Muted, Enum.Font.GothamMedium)
+    islandSubtitle.Position = UDim2.fromOffset(49, 24)
+    islandSubtitle.Size = UDim2.new(1, -83, 0, 13)
+    islandSubtitle.ZIndex = 82
+    local islandBars = create("Frame", {
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -13, 0.5, 0),
+        Size = UDim2.fromOffset(17, 20),
+        BackgroundTransparency = 1,
+        ZIndex = 82,
+    }, restore)
+    for n = 1, 3 do
+        local bar = create("Frame", {
+            AnchorPoint = Vector2.new(0, 0.5),
+            Position = UDim2.new(0, (n - 1) * 6, 0.5, 0),
+            Size = UDim2.fromOffset(3, 6 + n * 3),
+            BackgroundColor3 = theme.Text,
+            BorderSizePixel = 0,
+            ZIndex = 83,
+        }, islandBars)
+        corner(bar, 2)
+    end
     connect(restore.Activated, function() self:Show() end)
     self.RestoreButton = restore
 
@@ -875,7 +922,7 @@ function AsterUI.new(config)
             restore.Visible = true
             restore.Size = UDim2.fromOffset(0, 0)
             self._windowState = "minimized"
-            tween(restore, 0.2, {Size = UDim2.fromOffset(52, 52)})
+            tween(restore, 0.24, {Size = UDim2.fromOffset(196, 48)})
         end)
     end
     function self:Show()
