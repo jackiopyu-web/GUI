@@ -906,7 +906,6 @@ function AsterUI.new(config)
     return self
 end
 
-return AsterUI
 
 
 -- Standalone showcase (library bundled above)
