@@ -1,4 +1,4 @@
--- AsterUI v11 - Void Island interface system (GUI-only)
+-- AsterUI v12 - Void Island component API (GUI-only)
 -- GUI-only interface layer. Callbacks are supplied by the script author.
 
 local AsterUI = {}
@@ -70,6 +70,68 @@ local function safeCall(callback, ...)
         local ok, err = pcall(callback, table.unpack(args, 1, args.n))
         if not ok then warn("[AsterUI] Callback error: " .. tostring(err)) end
     end)
+end
+
+
+local function installComponentAPI(tab)
+    function tab:CreateSection(options)
+        options = type(options) == "table" and options or { Name = tostring(options or "Section") }
+        if options.Name and options.Name ~= "" then self:Label(options.Name) end
+        return self
+    end
+    tab.CreateGroup = tab.CreateSection
+    tab.CreateGroupbox = tab.CreateSection
+    function tab:CreateLabel(options)
+        options = type(options) == "table" and options or { Text = tostring(options or "") }
+        return self:Label(options.Text or options.Name or "")
+    end
+    function tab:CreateParagraph(options)
+        options = options or {}
+        return self:Paragraph(options.Title or options.Name or "Information", options.Content or options.Description or "")
+    end
+    function tab:CreateButton(options)
+        options = options or {}
+        return self:Button(options.Name or options.Text or "Button", options.Callback)
+    end
+    function tab:CreateToggle(options)
+        options = options or {}
+        return self:Toggle(options.Name or options.Text or "Toggle", options.CurrentValue == true, options.Callback)
+    end
+    function tab:CreateSlider(options)
+        options = options or {}
+        local range = options.Range or { options.Min or 0, options.Max or 100 }
+        return self:Slider(options.Name or options.Text or "Slider", range[1] or 0, range[2] or 100,
+            options.CurrentValue or options.Default or range[1] or 0, options.Callback)
+    end
+    function tab:CreateDropdown(options)
+        options = options or {}
+        return self:Dropdown(options.Name or options.Text or "Dropdown", options.Options or {}, options.Callback)
+    end
+    function tab:CreateInput(options)
+        options = options or {}
+        return self:Input(options.Name or options.Text or "Input", options.PlaceholderText or options.Placeholder, options.Callback)
+    end
+    function tab:CreateKeybind(options)
+        options = options or {}
+        return self:Keybind(options.Name or options.Text or "Keybind", options.CurrentKeybind or options.Default or "K", options.Callback)
+    end
+    function tab:CreateProgress(options)
+        options = options or {}
+        return self:Progress(options.Name or options.Text or "Progress", options.CurrentValue or options.Value or 0, options.Color)
+    end
+    function tab:CreateHero(options)
+        options = options or {}
+        return self:Hero(options.Title or options.Name or "Featured", options.Description or options.Content or "",
+            options.ActionText or "Open", options.Callback, options.Eyebrow)
+    end
+    function tab:CreateStats(options)
+        return self:Stats(options or {})
+    end
+    return tab
+end
+
+function AsterUI.CreateWindow(options)
+    return AsterUI.new(options or {})
 end
 
 function AsterUI.new(config)
@@ -835,7 +897,12 @@ function AsterUI.new(config)
             return searchBox
         end
 
-        return section
+        return installComponentAPI(section)
+    end
+
+    function self:CreateTab(options)
+        options = type(options) == "table" and options or { Name = tostring(options or "Tab") }
+        return self:Tab(options.Name or options.Title or "Tab")
     end
 
     local activeToasts = {}
@@ -935,6 +1002,11 @@ function AsterUI.new(config)
         tween(main, 0.22, {Size = size}).Completed:Once(function()
             if not self.Destroyed then self._windowState = "visible" end
         end)
+    end
+    function self:Restore() return self:Show() end
+    function self:CreateNotification(options)
+        options = options or {}
+        return self:Notify(options.Title or options.Name or "AsterUI", options.Content or options.Message or "", options.Duration, options.Type or options.Kind)
     end
     function self:Toggle()
         if main.Visible then self:Minimize() else self:Show() end
