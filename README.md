@@ -1,84 +1,78 @@
-# AsterUI v11
+# AsterUI v12
 
-AsterUI is an original, GUI-only interface library for script projects. Version 10 introduces a dashboard-oriented visual system inspired by the layout language of the user-provided VanadoraHub reference, while keeping AsterUI's own implementation and API.
+AsterUI is a GUI-only Luau interface library. Its visual direction takes inspiration from the uploaded VoidHub reference—compact dark surfaces, a slim navigation rail, clear component hierarchy, polished notifications, and a floating minimize/restore island—while keeping AsterUI's own implementation and API.
 
-The library focuses on the visual layer and reusable controls. It does not include executor integrations, game automation, bypasses, or gameplay functions.
-
-## Design system
-
-- Void Island palette: near-black surfaces, muted wine panels, coral-red highlights, and soft border contrast
-- Compact vertical navigation rail and wide editorial content area
-- New `Hero` cards for featured dashboard content
-- New three-column `Stats` cards for concise metrics
-- VoidHub-inspired compact Dynamic Island restore pill with logo tile, live dot, and waveform
-- Refined typography, layered gradients, rounded surfaces, and restrained motion
-- Draggable window with mouse and touch support
-- Responsive scaling for compact screens
-- Animated navigation, global search, minimize/restore, and stacked notifications
-
-## Direct source
-
-Raw library:
-`https://raw.githubusercontent.com/jackiopyu-web/GUI/main/src/Library.lua`
-
-Standalone bundle:
-`https://raw.githubusercontent.com/jackiopyu-web/GUI/main/examples/AsterUI.Standalone.lua`
-
-For a standard Roblox client project, place `src/Library.lua` in a ModuleScript and require it from a LocalScript. The standalone file bundles the library and showcase and does not require a sibling ModuleScript.
+The VoidHub source was used as a design and API reference. Executor integrations, file/clipboard APIs, game automation, teleport/server-hop actions, and gameplay features are not included.
 
 ## Quick start
 
 ```lua
 local AsterUI = require(path.to.Library)
+local Window = AsterUI.CreateWindow({ Title = "My Interface", Subtitle = "COMPONENT SHOWCASE" })
+local Main = Window:CreateTab({ Name = "Main" })
+local Settings = Main:CreateGroupbox({ Name = "Settings" })
 
-local window = AsterUI.new({
-    Title = "My Interface",
-    Subtitle = "CONTROL CENTER",
-    Accent = Color3.fromRGB(238, 75, 83),
+Settings:CreateToggle({
+    Name = "Enabled",
+    CurrentValue = false,
+    Callback = function(value) print("Enabled:", value) end,
 })
 
-local overview = window:Tab("Overview")
-overview:Hero("Welcome", "A focused dashboard introduction.", "Continue", function()
-    window:Notify("AsterUI", "Action selected.", 3, "success")
-end)
+Settings:CreateSlider({
+    Name = "Amount",
+    Range = { 0, 100 },
+    CurrentValue = 50,
+    Callback = function(value) print("Amount:", value) end,
+})
 
-overview:Stats({
-    {Label = "Modules", Value = "08"},
-    {Label = "Status", Value = "READY"},
-    {Label = "Version", Value = "10"},
+Settings:CreateDropdown({
+    Name = "Mode",
+    Options = { "Compact", "Balanced", "Comfortable" },
+    Callback = function(value) print("Mode:", value) end,
+})
+
+Window:CreateNotification({
+    Title = "Ready",
+    Content = "The interface is ready.",
+    Duration = 3,
+    Type = "success",
 })
 ```
 
-## Section methods
+## Window API
 
-| Method | Description |
-|---|---|
-| `section:Hero(title, body, actionText, callback, eyebrow?)` | Large featured dashboard card |
-| `section:Stats(items)` | Up to three compact metric cards |
-| `section:Label(text)` | Small section heading |
-| `section:Paragraph(title, body)` | Heading with supporting text |
-| `section:Button(text, callback)` | Clickable action button |
-| `section:Toggle(text, default, callback)` | Toggle with Get/Set |
-| `section:Slider(text, min, max, default, callback)` | Slider with Get/Set |
-| `section:Dropdown(text, options, callback)` | Dropdown with Get/Set |
-| `section:Input(text, placeholder, callback)` | Text input |
-| `section:Keybind(text, defaultKey, callback)` | Key display and capture |
-| `section:Progress(text, percent, color?)` | Progress bar with Get/Set |
-| `section:Separator()` | Divider |
-| `section:Search(placeholder?)` | Sets global search placeholder |
+- AsterUI.CreateWindow(options) — create a window
+- Window:CreateTab({ Name }) — add a navigation tab
+- Window:CreateNotification(options) — show a notification
+- Window:Minimize() — minimize to the floating island
+- Window:Restore() / Window:Show() — restore the window
+- Window:Toggle() — toggle visibility
+- Window:Destroy() — disconnect and destroy the interface
 
-## Window methods
+## Component API
 
-- `window:Notify(title, message, duration?, type?)`
-- `window:SetTitle(text)`, `window:SetSubtitle(text)`
-- `window:SetStatus(text, color?)`, `window:SetAccent(color3)`
-- `window:SetVisible(boolean)`, `window:Toggle()`
-- `window:Minimize()`, `window:Show()`, `window:Destroy()`
+All constructors accept an options table.
 
-## Runtime note
+- Tab:CreateSection({ Name }) — section heading
+- Tab:CreateGroupbox({ Name }) — group heading alias
+- Tab:CreateLabel({ Text })
+- Tab:CreateParagraph({ Title, Content })
+- Tab:CreateHero({ Eyebrow, Title, Description, ActionText, Callback })
+- Tab:CreateStats(items)
+- Tab:CreateButton({ Name, Callback })
+- Tab:CreateToggle({ Name, CurrentValue, Callback })
+- Tab:CreateSlider({ Name, Range, CurrentValue, Callback })
+- Tab:CreateDropdown({ Name, Options, Callback })
+- Tab:CreateInput({ Name, PlaceholderText, Callback })
+- Tab:CreateKeybind({ Name, CurrentKeybind, Callback })
+- Tab:CreateProgress({ Name, CurrentValue, Color })
 
-The source is written against standard Roblox client UI APIs. It has not been executed in a Roblox runtime in this environment. Validate on desktop and touch devices before publishing.
+Note: CreateGroupbox and CreateSection currently add a named heading within the tab content flow. They are not independently-columned containers yet.
 
-## License
+## Compatibility
 
-MIT
+The original positional methods remain available: AsterUI.new, Window:Tab, and tab methods Button, Toggle, Slider, Dropdown, Input, Keybind, Label, Paragraph, Hero, and Stats.
+
+## Scope
+
+AsterUI supplies presentation and generic UI interactions only. Callbacks are provided by the integrating project. No executor APIs, exploit functions, gameplay automation, or bypasses are bundled.
