@@ -1,4 +1,4 @@
--- AsterUI v9 - Vanadora-inspired visual refresh (GUI-only)
+-- AsterUI v10 - Crimson Atelier dashboard system (GUI-only)
 -- GUI-only interface layer. Callbacks are supplied by the script author.
 
 local AsterUI = {}
@@ -15,8 +15,8 @@ local DEFAULTS = {
     SurfaceHover = Color3.fromRGB(48, 15, 23),
     Text = Color3.fromRGB(255, 247, 244),
     Muted = Color3.fromRGB(181, 132, 140),
-    Accent = Color3.fromRGB(225, 29, 72),
-    AccentAlt = Color3.fromRGB(251, 113, 133),
+    Accent = Color3.fromRGB(238, 75, 83),
+    AccentAlt = Color3.fromRGB(255, 133, 125),
     Stroke = Color3.fromRGB(65, 25, 33),
     Good = Color3.fromRGB(110, 231, 160),
     Bad = Color3.fromRGB(251, 113, 133),
@@ -111,7 +111,7 @@ function AsterUI.new(config)
         Name = "AsterWindow",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(980, 620),
+        Size = UDim2.fromOffset(1040, 660),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -125,7 +125,7 @@ function AsterUI.new(config)
         local camera = workspace.CurrentCamera
         if not camera then return end
         local view = camera.ViewportSize
-        scale.Scale = math.clamp(math.min((view.X - 24) / 980, (view.Y - 40) / 620), 0.34, 1)
+        scale.Scale = math.clamp(math.min((view.X - 24) / 1040, (view.Y - 40) / 660), 0.34, 1)
     end
     updateScale()
     local cameraConnection
@@ -450,6 +450,92 @@ function AsterUI.new(config)
             bodyLabel.Size = UDim2.new(1, -28, 0, 38)
             bodyLabel.TextWrapped = true
             bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+            return frame
+        end
+
+        -- Large editorial hero card for dashboard-style layouts.
+        function section:Hero(heading, body, actionText, callback, eyebrow)
+            local frame, entry = row(158, tostring(heading) .. " " .. tostring(body))
+            frame.BackgroundColor3 = Color3.fromRGB(38, 10, 17)
+            frame.ClipsDescendants = true
+            stroke(frame, theme.Accent, 0.48, 1)
+            create("UIGradient", {
+                Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, Color3.fromRGB(58, 13, 25)),
+                    ColorSequenceKeypoint.new(0.58, Color3.fromRGB(31, 9, 15)),
+                    ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 7, 11)),
+                }),
+                Rotation = 12,
+            }, frame)
+            local glow = create("Frame", {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, 18, 0.5, 0),
+                Size = UDim2.fromOffset(190, 190),
+                BackgroundColor3 = theme.Accent,
+                BackgroundTransparency = 0.83,
+                BorderSizePixel = 0,
+            }, frame)
+            corner(glow, 100)
+            local glowStroke = stroke(glow, theme.AccentAlt, 0.68, 1)
+            glowStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            local tag = label(frame, string.upper(tostring(eyebrow or "ASTERUI / FEATURED")), 9, theme.AccentAlt, Enum.Font.GothamBold)
+            tag.Position = UDim2.fromOffset(20, 15)
+            tag.Size = UDim2.new(1, -40, 0, 16)
+            local titleLabel = label(frame, heading, 21, theme.Text, Enum.Font.GothamBlack)
+            titleLabel.Position = UDim2.fromOffset(20, 38)
+            titleLabel.Size = UDim2.new(1, -42, 0, 31)
+            local bodyLabel = label(frame, body, 11, theme.Muted)
+            bodyLabel.Position = UDim2.fromOffset(21, 73)
+            bodyLabel.Size = UDim2.new(1, -48, 0, 32)
+            bodyLabel.TextWrapped = true
+            bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+            local action = create("TextButton", {
+                Text = tostring(actionText or "Explore") .. "   ›",
+                Position = UDim2.fromOffset(20, 116),
+                Size = UDim2.fromOffset(132, 29),
+                BackgroundColor3 = theme.Accent,
+                TextColor3 = Color3.new(1, 1, 1),
+                TextSize = 10,
+                Font = Enum.Font.GothamBold,
+                AutoButtonColor = false,
+            }, frame)
+            corner(action, 8)
+            create("UIGradient", {Color = ColorSequence.new(theme.AccentAlt, theme.Accent)}, action)
+            connect(action.Activated, function() safeCall(callback) end)
+            action.MouseEnter:Connect(function() tween(action, 0.12, {BackgroundColor3 = theme.AccentAlt}) end)
+            action.MouseLeave:Connect(function() tween(action, 0.12, {BackgroundColor3 = theme.Accent}) end)
+            entry.SearchText = string.lower(tostring(heading) .. " " .. tostring(body) .. " " .. tostring(eyebrow or ""))
+            return frame
+        end
+
+        -- Compact three-column metric cards, useful for overview dashboards.
+        function section:Stats(items)
+            items = items or {}
+            local frame, entry = row(88, "statistics metrics overview")
+            frame.BackgroundTransparency = 1
+            for index = 1, math.min(#items, 3) do
+                local item = items[index] or {}
+                local card = create("Frame", {
+                    Position = UDim2.new((index - 1) / 3, index == 1 and 0 or 5, 0, 0),
+                    Size = UDim2.new(1 / 3, -7, 1, 0),
+                    BackgroundColor3 = theme.Panel,
+                    BorderSizePixel = 0,
+                }, frame)
+                corner(card, 11)
+                stroke(card, theme.Stroke, 0.55, 1)
+                local metric = label(card, tostring(item.Value or "—"), 19, theme.Text, Enum.Font.GothamBlack)
+                metric.Position = UDim2.fromOffset(12, 13)
+                metric.Size = UDim2.new(1, -24, 0, 27)
+                local caption = label(card, string.upper(tostring(item.Label or "STAT")), 8, theme.Muted, Enum.Font.GothamBold)
+                caption.Position = UDim2.fromOffset(12, 43)
+                caption.Size = UDim2.new(1, -24, 0, 14)
+                if item.Detail then
+                    local detail = label(card, tostring(item.Detail), 8, theme.AccentAlt, Enum.Font.GothamMedium)
+                    detail.Position = UDim2.fromOffset(12, 61)
+                    detail.Size = UDim2.new(1, -24, 0, 13)
+                end
+                entry.SearchText = entry.SearchText .. " " .. string.lower(tostring(item.Label or "") .. " " .. tostring(item.Value or ""))
+            end
             return frame
         end
 
