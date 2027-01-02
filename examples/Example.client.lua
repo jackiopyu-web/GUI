@@ -1,11 +1,11 @@
--- AsterUI v10 - Crimson Atelier showcase
+-- AsterUI v11 - Void Island showcase
 -- GUI-only components and harmless demonstration callbacks.
 
 local AsterUI = require(script.Parent:WaitForChild("Library"))
 
 local window = AsterUI.new({
     Title = "AsterUI",
-    Subtitle = "CRIMSON ATELIER  /  INTERFACE SYSTEM",
+    Subtitle = "VOID ISLAND  /  INTERFACE SYSTEM",
     Name = "AsterUIShowcase",
     Icon = "A",
     Accent = Color3.fromRGB(238, 75, 83),
@@ -21,7 +21,7 @@ overview:Hero(
 )
 overview:Stats({
     {Label = "Components", Value = "09", Detail = "Reusable controls"},
-    {Label = "Interface", Value = "V10", Detail = "Crimson Atelier"},
+    {Label = "Interface", Value = "V10", Detail = "Void Island"},
     {Label = "Status", Value = "READY", Detail = "UI layer active"},
 })
 overview:Label("QUICK ACTIONS")
