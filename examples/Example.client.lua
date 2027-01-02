@@ -1,61 +1,68 @@
--- AsterUI v9 - GUI-only showcase
--- This example demonstrates interface components with harmless local callbacks.
--- Supply a client-side ScreenGui parent through config.Parent if your host manages the UI container.
+-- AsterUI v10 - Crimson Atelier showcase
+-- GUI-only components and harmless demonstration callbacks.
 
 local AsterUI = require(script.Parent:WaitForChild("Library"))
 
 local window = AsterUI.new({
     Title = "AsterUI",
-    Subtitle = "CRIMSON NOIR INTERFACE",
+    Subtitle = "CRIMSON ATELIER  /  INTERFACE SYSTEM",
     Name = "AsterUIShowcase",
     Icon = "A",
-    Accent = Color3.fromRGB(225, 29, 72),
+    Accent = Color3.fromRGB(238, 75, 83),
 })
 
-local home = window:Tab("Overview")
-home:Label("WELCOME")
-home:Paragraph("AsterUI v9", "A refreshed script-GUI interface with a premium dark surface, animated navigation, responsive sizing, and polished controls.")
-home:Button("Preview success notification", function()
-    window:Notify("Interface ready", "Your AsterUI notification preview is working.", 4, "success")
+local overview = window:Tab("Overview")
+overview:Hero(
+    "A more considered interface.",
+    "AsterUI brings a refined dashboard layout, expressive cards, and a compact navigation system into one reusable GUI layer.",
+    "Explore components",
+    function() window:Notify("AsterUI", "The component gallery is ready.", 3, "success") end,
+    "ASTERUI  /  DESIGN SYSTEM"
+)
+overview:Stats({
+    {Label = "Components", Value = "09", Detail = "Reusable controls"},
+    {Label = "Interface", Value = "V10", Detail = "Crimson Atelier"},
+    {Label = "Status", Value = "READY", Detail = "UI layer active"},
+})
+overview:Label("QUICK ACTIONS")
+overview:Button("Preview notification", function()
+    window:Notify("Everything is ready", "The AsterUI notification system is working.", 4, "success")
 end)
-home:Button("Switch accent to rose", function()
-    window:SetAccent(Color3.fromRGB(251, 113, 133))
-    window:Notify("Theme updated", "The accent color has been changed.", 3, "info")
-end)
-local progress = home:Progress("Example progress", 68)
-home:Button("Advance progress", function()
-    progress:Set(math.min(progress:Get() + 8, 100))
-end)
+overview:Paragraph("Built for clarity", "A focused interface foundation with clear hierarchy, generous spacing, and subtle motion.")
 
-local controls = window:Tab("Components")
-controls:Label("INTERACTIVE ELEMENTS")
-controls:Toggle("Demo toggle", true, function(enabled)
+local components = window:Tab("Components")
+components:Label("INTERACTIVE ELEMENTS")
+components:Toggle("Demo toggle", true, function(enabled)
     print("Demo toggle:", enabled)
 end)
-controls:Slider("Demo intensity", 0, 100, 45, function(value)
+components:Slider("Demo intensity", 0, 100, 45, function(value)
     print("Demo slider:", value)
 end)
-controls:Dropdown("Choose a visual preset", {"Violet", "Ocean", "Graphite"}, function(option)
+components:Dropdown("Choose a visual preset", {"Crimson", "Graphite", "Rose"}, function(option)
     print("Selected preset:", option)
 end)
-controls:Input("Custom note", "Type a short note...", function(value, submitted)
+components:Input("Custom note", "Type a short note...", function(value, submitted)
     if submitted and value ~= "" then
         window:Notify("Input received", value, 3, "info")
     end
 end)
-controls:Keybind("Demo keybind", "K", function(key)
+components:Keybind("Demo keybind", "K", function(key)
     window:Notify("Key detected", key.Name .. " was pressed.", 2, "success")
 end)
-controls:Separator()
-controls:Paragraph("Searchable controls", "Use the search field above to filter component rows across every tab.")
+components:Progress("Example progress", 68)
+components:Separator()
+components:Paragraph("Searchable controls", "Use the global search field to filter component rows across tabs.")
 
 local about = window:Tab("About")
-about:Label("PROJECT DETAILS")
-about:Paragraph("Designed as a GUI layer", "AsterUI provides interface construction and user interaction components. Add your own permitted callbacks from the script that uses the library.")
-about:Button("Show library status", function()
-    window:SetStatus("ONLINE", Color3.fromRGB(65, 218, 155))
-    window:Notify("AsterUI v9", "The showcase is active.", 3, "success")
-end)
+about:Hero("Designed as a GUI layer", "AsterUI provides reusable interface construction and interaction components. Supply your own permitted callbacks.", "Show status", function()
+    window:SetStatus("ONLINE", Color3.fromRGB(110, 231, 160))
+    window:Notify("AsterUI v10", "The showcase is active.", 3, "success")
+end, "PROJECT NOTES")
+about:Stats({
+    {Label = "Architecture", Value = "Modular"},
+    {Label = "Runtime", Value = "Client UI"},
+    {Label = "License", Value = "MIT"},
+})
 
-window:SetStatus("READY", Color3.fromRGB(65, 218, 155))
-window:Notify("Welcome to AsterUI", "Explore the redesigned interface and component gallery.", 4, "success")
+window:SetStatus("READY", Color3.fromRGB(110, 231, 160))
+window:Notify("Welcome to AsterUI", "Explore the Crimson Atelier interface.", 4, "success")
