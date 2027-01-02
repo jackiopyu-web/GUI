@@ -1,4 +1,4 @@
-# AsterUI v10
+# AsterUI v11
 
 AsterUI is an original, GUI-only interface library for script projects. Version 10 introduces a dashboard-oriented visual system inspired by the layout language of the user-provided VanadoraHub reference, while keeping AsterUI's own implementation and API.
 
@@ -6,10 +6,11 @@ The library focuses on the visual layer and reusable controls. It does not inclu
 
 ## Design system
 
-- Crimson Atelier palette: near-black surfaces, muted wine panels, coral-red highlights, and soft border contrast
+- Void Island palette: near-black surfaces, muted wine panels, coral-red highlights, and soft border contrast
 - Compact vertical navigation rail and wide editorial content area
 - New `Hero` cards for featured dashboard content
 - New three-column `Stats` cards for concise metrics
+- VoidHub-inspired compact Dynamic Island restore pill with logo tile, live dot, and waveform
 - Refined typography, layered gradients, rounded surfaces, and restrained motion
 - Draggable window with mouse and touch support
 - Responsive scaling for compact screens
