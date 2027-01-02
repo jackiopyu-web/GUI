@@ -1,9 +1,4 @@
--- AsterUI v9 - Crimson Noir standalone GUI demo
--- Bundled GUI-only library and showcase. No script.Parent dependency.
--- Visual direction inspired by VanadoraHub's public design previews; implementation is original.
--- Library source: https://raw.githubusercontent.com/jackiopyu-web/GUI/main/src/Library.lua
-
--- AsterUI v9 - Vanadora-inspired visual refresh (GUI-only)
+-- AsterUI v10 - Crimson Atelier dashboard system (GUI-only)
 -- GUI-only interface layer. Callbacks are supplied by the script author.
 
 local AsterUI = {}
@@ -20,8 +15,8 @@ local DEFAULTS = {
     SurfaceHover = Color3.fromRGB(48, 15, 23),
     Text = Color3.fromRGB(255, 247, 244),
     Muted = Color3.fromRGB(181, 132, 140),
-    Accent = Color3.fromRGB(225, 29, 72),
-    AccentAlt = Color3.fromRGB(251, 113, 133),
+    Accent = Color3.fromRGB(238, 75, 83),
+    AccentAlt = Color3.fromRGB(255, 133, 125),
     Stroke = Color3.fromRGB(65, 25, 33),
     Good = Color3.fromRGB(110, 231, 160),
     Bad = Color3.fromRGB(251, 113, 133),
@@ -116,7 +111,7 @@ function AsterUI.new(config)
         Name = "AsterWindow",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(980, 620),
+        Size = UDim2.fromOffset(1040, 660),
         BackgroundColor3 = theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -130,7 +125,7 @@ function AsterUI.new(config)
         local camera = workspace.CurrentCamera
         if not camera then return end
         local view = camera.ViewportSize
-        scale.Scale = math.clamp(math.min((view.X - 24) / 980, (view.Y - 40) / 620), 0.34, 1)
+        scale.Scale = math.clamp(math.min((view.X - 24) / 1040, (view.Y - 40) / 660), 0.34, 1)
     end
     updateScale()
     local cameraConnection
@@ -455,6 +450,92 @@ function AsterUI.new(config)
             bodyLabel.Size = UDim2.new(1, -28, 0, 38)
             bodyLabel.TextWrapped = true
             bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+            return frame
+        end
+
+        -- Large editorial hero card for dashboard-style layouts.
+        function section:Hero(heading, body, actionText, callback, eyebrow)
+            local frame, entry = row(158, tostring(heading) .. " " .. tostring(body))
+            frame.BackgroundColor3 = Color3.fromRGB(38, 10, 17)
+            frame.ClipsDescendants = true
+            stroke(frame, theme.Accent, 0.48, 1)
+            create("UIGradient", {
+                Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, Color3.fromRGB(58, 13, 25)),
+                    ColorSequenceKeypoint.new(0.58, Color3.fromRGB(31, 9, 15)),
+                    ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 7, 11)),
+                }),
+                Rotation = 12,
+            }, frame)
+            local glow = create("Frame", {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, 18, 0.5, 0),
+                Size = UDim2.fromOffset(190, 190),
+                BackgroundColor3 = theme.Accent,
+                BackgroundTransparency = 0.83,
+                BorderSizePixel = 0,
+            }, frame)
+            corner(glow, 100)
+            local glowStroke = stroke(glow, theme.AccentAlt, 0.68, 1)
+            glowStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            local tag = label(frame, string.upper(tostring(eyebrow or "ASTERUI / FEATURED")), 9, theme.AccentAlt, Enum.Font.GothamBold)
+            tag.Position = UDim2.fromOffset(20, 15)
+            tag.Size = UDim2.new(1, -40, 0, 16)
+            local titleLabel = label(frame, heading, 21, theme.Text, Enum.Font.GothamBlack)
+            titleLabel.Position = UDim2.fromOffset(20, 38)
+            titleLabel.Size = UDim2.new(1, -42, 0, 31)
+            local bodyLabel = label(frame, body, 11, theme.Muted)
+            bodyLabel.Position = UDim2.fromOffset(21, 73)
+            bodyLabel.Size = UDim2.new(1, -48, 0, 32)
+            bodyLabel.TextWrapped = true
+            bodyLabel.TextYAlignment = Enum.TextYAlignment.Top
+            local action = create("TextButton", {
+                Text = tostring(actionText or "Explore") .. "   ›",
+                Position = UDim2.fromOffset(20, 116),
+                Size = UDim2.fromOffset(132, 29),
+                BackgroundColor3 = theme.Accent,
+                TextColor3 = Color3.new(1, 1, 1),
+                TextSize = 10,
+                Font = Enum.Font.GothamBold,
+                AutoButtonColor = false,
+            }, frame)
+            corner(action, 8)
+            create("UIGradient", {Color = ColorSequence.new(theme.AccentAlt, theme.Accent)}, action)
+            connect(action.Activated, function() safeCall(callback) end)
+            action.MouseEnter:Connect(function() tween(action, 0.12, {BackgroundColor3 = theme.AccentAlt}) end)
+            action.MouseLeave:Connect(function() tween(action, 0.12, {BackgroundColor3 = theme.Accent}) end)
+            entry.SearchText = string.lower(tostring(heading) .. " " .. tostring(body) .. " " .. tostring(eyebrow or ""))
+            return frame
+        end
+
+        -- Compact three-column metric cards, useful for overview dashboards.
+        function section:Stats(items)
+            items = items or {}
+            local frame, entry = row(88, "statistics metrics overview")
+            frame.BackgroundTransparency = 1
+            for index = 1, math.min(#items, 3) do
+                local item = items[index] or {}
+                local card = create("Frame", {
+                    Position = UDim2.new((index - 1) / 3, index == 1 and 0 or 5, 0, 0),
+                    Size = UDim2.new(1 / 3, -7, 1, 0),
+                    BackgroundColor3 = theme.Panel,
+                    BorderSizePixel = 0,
+                }, frame)
+                corner(card, 11)
+                stroke(card, theme.Stroke, 0.55, 1)
+                local metric = label(card, tostring(item.Value or "—"), 19, theme.Text, Enum.Font.GothamBlack)
+                metric.Position = UDim2.fromOffset(12, 13)
+                metric.Size = UDim2.new(1, -24, 0, 27)
+                local caption = label(card, string.upper(tostring(item.Label or "STAT")), 8, theme.Muted, Enum.Font.GothamBold)
+                caption.Position = UDim2.fromOffset(12, 43)
+                caption.Size = UDim2.new(1, -24, 0, 14)
+                if item.Detail then
+                    local detail = label(card, tostring(item.Detail), 8, theme.AccentAlt, Enum.Font.GothamMedium)
+                    detail.Position = UDim2.fromOffset(12, 61)
+                    detail.Size = UDim2.new(1, -24, 0, 13)
+                end
+                entry.SearchText = entry.SearchText .. " " .. string.lower(tostring(item.Label or "") .. " " .. tostring(item.Value or ""))
+            end
             return frame
         end
 
@@ -827,64 +908,73 @@ end
 
 return AsterUI
 
--- Demo
--- AsterUI v9 - GUI-only showcase
--- This example demonstrates interface components with harmless local callbacks.
--- Supply a client-side ScreenGui parent through config.Parent if your host manages the UI container.
 
--- AsterUI is defined by the bundled library source above.
+-- Standalone showcase (library bundled above)
+-- AsterUI v10 - Crimson Atelier showcase
+-- GUI-only components and harmless demonstration callbacks.
+
+-- AsterUI is defined by the bundled library above.
+
 local window = AsterUI.new({
     Title = "AsterUI",
-    Subtitle = "PREMIUM SCRIPT INTERFACE",
+    Subtitle = "CRIMSON ATELIER  /  INTERFACE SYSTEM",
     Name = "AsterUIShowcase",
     Icon = "A",
-    Accent = Color3.fromRGB(225, 29, 72),
+    Accent = Color3.fromRGB(238, 75, 83),
 })
 
-local home = window:Tab("Overview")
-home:Label("WELCOME")
-home:Paragraph("AsterUI v9", "A refreshed script-GUI interface with a premium dark surface, animated navigation, responsive sizing, and polished controls.")
-home:Button("Preview success notification", function()
-    window:Notify("Interface ready", "Your AsterUI notification preview is working.", 4, "success")
+local overview = window:Tab("Overview")
+overview:Hero(
+    "A more considered interface.",
+    "AsterUI brings a refined dashboard layout, expressive cards, and a compact navigation system into one reusable GUI layer.",
+    "Explore components",
+    function() window:Notify("AsterUI", "The component gallery is ready.", 3, "success") end,
+    "ASTERUI  /  DESIGN SYSTEM"
+)
+overview:Stats({
+    {Label = "Components", Value = "09", Detail = "Reusable controls"},
+    {Label = "Interface", Value = "V10", Detail = "Crimson Atelier"},
+    {Label = "Status", Value = "READY", Detail = "UI layer active"},
+})
+overview:Label("QUICK ACTIONS")
+overview:Button("Preview notification", function()
+    window:Notify("Everything is ready", "The AsterUI notification system is working.", 4, "success")
 end)
-home:Button("Switch accent to cyan", function()
-    window:SetAccent(Color3.fromRGB(251, 113, 133))
-    window:Notify("Theme updated", "The accent color has been changed.", 3, "info")
-end)
-local progress = home:Progress("Example progress", 68)
-home:Button("Advance progress", function()
-    progress:Set(math.min(progress:Get() + 8, 100))
-end)
+overview:Paragraph("Built for clarity", "A focused interface foundation with clear hierarchy, generous spacing, and subtle motion.")
 
-local controls = window:Tab("Components")
-controls:Label("INTERACTIVE ELEMENTS")
-controls:Toggle("Demo toggle", true, function(enabled)
+local components = window:Tab("Components")
+components:Label("INTERACTIVE ELEMENTS")
+components:Toggle("Demo toggle", true, function(enabled)
     print("Demo toggle:", enabled)
 end)
-controls:Slider("Demo intensity", 0, 100, 45, function(value)
+components:Slider("Demo intensity", 0, 100, 45, function(value)
     print("Demo slider:", value)
 end)
-controls:Dropdown("Choose a visual preset", {"Violet", "Ocean", "Graphite"}, function(option)
+components:Dropdown("Choose a visual preset", {"Crimson", "Graphite", "Rose"}, function(option)
     print("Selected preset:", option)
 end)
-controls:Input("Custom note", "Type a short note...", function(value, submitted)
+components:Input("Custom note", "Type a short note...", function(value, submitted)
     if submitted and value ~= "" then
         window:Notify("Input received", value, 3, "info")
     end
 end)
-controls:Keybind("Demo keybind", "K", function(key)
+components:Keybind("Demo keybind", "K", function(key)
     window:Notify("Key detected", key.Name .. " was pressed.", 2, "success")
 end)
-controls:Separator()
-controls:Paragraph("Searchable controls", "Use the search field above to filter component rows across every tab.")
+components:Progress("Example progress", 68)
+components:Separator()
+components:Paragraph("Searchable controls", "Use the global search field to filter component rows across tabs.")
 
 local about = window:Tab("About")
-about:Label("PROJECT DETAILS")
-about:Paragraph("Designed as a GUI layer", "AsterUI provides interface construction and user interaction components. Add your own permitted callbacks from the script that uses the library.")
-about:Button("Show library status", function()
+about:Hero("Designed as a GUI layer", "AsterUI provides reusable interface construction and interaction components. Supply your own permitted callbacks.", "Show status", function()
     window:SetStatus("ONLINE", Color3.fromRGB(110, 231, 160))
-    window:Notify("AsterUI v9", "The showcase is active.", 3, "success")
-end)
+    window:Notify("AsterUI v10", "The showcase is active.", 3, "success")
+end, "PROJECT NOTES")
+about:Stats({
+    {Label = "Architecture", Value = "Modular"},
+    {Label = "Runtime", Value = "Client UI"},
+    {Label = "License", Value = "MIT"},
+})
 
-window:SetStatus("READY", Color3.fromRGB(65, 218, 155))
-window:Notify("Welcome to AsterUI", "Explore the redesigned interface and component gallery.", 4, "success")
+window:SetStatus("READY", Color3.fromRGB(110, 231, 160))
+window:Notify("Welcome to AsterUI", "Explore the Crimson Atelier interface.", 4, "success")
