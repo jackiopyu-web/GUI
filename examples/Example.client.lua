@@ -1,68 +1,34 @@
--- AsterUI v11 - Void Island showcase
--- GUI-only components and harmless demonstration callbacks.
-
+-- AsterUI v12 - Options-table API showcase
+-- UI-only examples with harmless callbacks.
 local AsterUI = require(script.Parent:WaitForChild("Library"))
-
-local window = AsterUI.new({
-    Title = "AsterUI",
-    Subtitle = "VOID ISLAND  /  INTERFACE SYSTEM",
-    Name = "AsterUIShowcase",
-    Icon = "A",
-    Accent = Color3.fromRGB(238, 75, 83),
+local Window = AsterUI.CreateWindow({
+    Title = "AsterUI", Subtitle = "VOID ISLAND / COMPONENT API",
+    Name = "AsterUIShowcase", Icon = "A",
 })
-
-local overview = window:Tab("Overview")
-overview:Hero(
-    "A more considered interface.",
-    "AsterUI brings a refined dashboard layout, expressive cards, and a compact navigation system into one reusable GUI layer.",
-    "Explore components",
-    function() window:Notify("AsterUI", "The component gallery is ready.", 3, "success") end,
-    "ASTERUI  /  DESIGN SYSTEM"
-)
-overview:Stats({
-    {Label = "Components", Value = "09", Detail = "Reusable controls"},
-    {Label = "Interface", Value = "V10", Detail = "Void Island"},
-    {Label = "Status", Value = "READY", Detail = "UI layer active"},
+local Overview = Window:CreateTab({ Name = "Overview" })
+Overview:CreateHero({
+    Eyebrow = "ASTERUI / V12",
+    Title = "A cleaner way to build interfaces.",
+    Description = "A compact component API with polished controls, reusable sections, and a minimal floating island.",
+    ActionText = "Show notification",
+    Callback = function()
+        Window:CreateNotification({ Title = "AsterUI", Content = "Your interface is ready.", Duration = 3, Type = "success" })
+    end,
 })
-overview:Label("QUICK ACTIONS")
-overview:Button("Preview notification", function()
-    window:Notify("Everything is ready", "The AsterUI notification system is working.", 4, "success")
-end)
-overview:Paragraph("Built for clarity", "A focused interface foundation with clear hierarchy, generous spacing, and subtle motion.")
-
-local components = window:Tab("Components")
-components:Label("INTERACTIVE ELEMENTS")
-components:Toggle("Demo toggle", true, function(enabled)
-    print("Demo toggle:", enabled)
-end)
-components:Slider("Demo intensity", 0, 100, 45, function(value)
-    print("Demo slider:", value)
-end)
-components:Dropdown("Choose a visual preset", {"Crimson", "Graphite", "Rose"}, function(option)
-    print("Selected preset:", option)
-end)
-components:Input("Custom note", "Type a short note...", function(value, submitted)
-    if submitted and value ~= "" then
-        window:Notify("Input received", value, 3, "info")
-    end
-end)
-components:Keybind("Demo keybind", "K", function(key)
-    window:Notify("Key detected", key.Name .. " was pressed.", 2, "success")
-end)
-components:Progress("Example progress", 68)
-components:Separator()
-components:Paragraph("Searchable controls", "Use the global search field to filter component rows across tabs.")
-
-local about = window:Tab("About")
-about:Hero("Designed as a GUI layer", "AsterUI provides reusable interface construction and interaction components. Supply your own permitted callbacks.", "Show status", function()
-    window:SetStatus("ONLINE", Color3.fromRGB(110, 231, 160))
-    window:Notify("AsterUI v10", "The showcase is active.", 3, "success")
-end, "PROJECT NOTES")
-about:Stats({
-    {Label = "Architecture", Value = "Modular"},
-    {Label = "Runtime", Value = "Client UI"},
-    {Label = "License", Value = "MIT"},
+Overview:CreateStats({
+    { Name = "Components", Value = "10+" },
+    { Name = "Theme", Value = "Void" },
+    { Name = "Build", Value = "12.0" },
 })
-
-window:SetStatus("READY", Color3.fromRGB(110, 231, 160))
-window:Notify("Welcome to AsterUI", "Explore the Crimson Atelier interface.", 4, "success")
+local Controls = Window:CreateTab({ Name = "Controls" })
+local Preferences = Controls:CreateGroupbox({ Name = "Preferences" })
+Preferences:CreateToggle({ Name = "Enable demo state", CurrentValue = true, Callback = function(value) print("Demo state:", value) end })
+Preferences:CreateSlider({ Name = "Intensity", Range = { 0, 100 }, CurrentValue = 65, Callback = function(value) print("Intensity:", value) end })
+Preferences:CreateDropdown({ Name = "Display mode", Options = { "Compact", "Balanced", "Comfortable" }, Callback = function(value) print("Display mode:", value) end })
+Preferences:CreateInput({ Name = "Label", PlaceholderText = "Type a label...", Callback = function(value) print("Label:", value) end })
+Preferences:CreateKeybind({ Name = "Demo shortcut", CurrentKeybind = "K", Callback = function(key) print("Pressed:", key.Name) end })
+local About = Window:CreateTab({ Name = "About" })
+About:CreateSection({ Name = "Library" })
+About:CreateParagraph({ Title = "GUI-only by design", Content = "AsterUI provides reusable interface components. Application behavior belongs in your own callbacks." })
+About:CreateProgress({ Name = "Example progress", CurrentValue = 72 })
+Window:CreateNotification({ Title = "Welcome", Content = "AsterUI v12 component API loaded.", Duration = 4, Type = "success" })
